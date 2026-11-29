@@ -141,7 +141,7 @@ export const solution = {
       {
         id: "personal",
         name: "trO Personal",
-        summary: "Yours to keep and wear every day",
+        summary: "A slimmer, logo-free band you wear every day",
         price: personalPrice,
         payer: `plus ${proPrice} a month for trO Pro`,
         points: ["Your ticket at any event that runs on trO", "Swaps contacts at coffee chats and client meetings", "Pro adds unlimited AI notes and search"],
@@ -164,7 +164,7 @@ export const solution = {
     "If both people agree, trO takes notes and a light blinks so everyone knows. If either says no, the tap only swaps contact info. California requires everyone's consent to record a private conversation, so we built consent into the hardware.",
     "If a thought comes to you after the conversation, press the button and say it out loud. trO files it under the right person.",
     "After the event you get one email: everyone you met, their contact info, the notes and your voice notes, sorted by person.",
-    `There are two ways to wear it. trO Events bands come back at the exit, and the organizer pays ${eventPrice} per attendee. trO Personal is a ${personalPrice} band you keep: it's your ticket at any trO event and your contact swap at every coffee chat, and trO Pro adds unlimited notes for ${proPrice} a month.`,
+    `There are two ways to wear it. trO Events bands come back at the exit, and the organizer pays ${eventPrice} per attendee. trO Personal is a thinner ${personalPrice} band with no logo that you keep: it's your ticket at any trO event and your contact swap at every coffee chat, and trO Pro adds unlimited notes for ${proPrice} a month.`,
     `Our HackSC prototype runs on an ESP32 with NFC, LEDs and a mic. At ten thousand units we estimate each event band costs ${dollars(assumptions.eventBandCost)}.`,
   ],
 };

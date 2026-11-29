@@ -253,13 +253,7 @@ function VersionCard({ option, index }: { option: (typeof solution.versions.opti
   return (
     <motion.div variants={fadeReveal(0.3 + index * 0.25, 24)} className={`flex flex-1 flex-col rounded-card px-12 py-10 ${personal ? "bg-paper-raised shadow-float" : "bg-paper-sunken"}`}>
       <div className="flex h-[210px] items-center justify-center">
-        {personal ? (
-          <BandRender className="w-[400px]" />
-        ) : (
-          <svg aria-hidden viewBox="-170 -70 340 140" width={420} height={173} className="overflow-visible">
-            <BandGlyph />
-          </svg>
-        )}
+        <BandRender model={personal ? "personal" : "events"} className="max-h-full w-[400px] object-contain" />
       </div>
       <h3 className={`mt-4 text-title font-semibold ${personal ? "text-accent" : "text-ink"}`}>{option.name}</h3>
       <p className="mt-2 text-body text-ink-muted">{option.summary}</p>

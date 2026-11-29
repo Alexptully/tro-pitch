@@ -35,7 +35,7 @@ trO comes from our HackSC 2026 Figma deck ("Hack SC"). It is a wristband for pro
 Business model (team decision for this pitch, built to be profitable as a company rather than a hackathon project):
 
 - trO Events: organizers pay $9 per attendee, per event. The band replaces the printed badge and the door scan, and it comes back at the exit to be cleaned, charged and reused. Exhibitors can add lead capture for $295 a booth.
-- trO Personal: a $99 band people buy and keep. It is their ticket at any trO event and an everyday contact and notes band. trO Pro adds unlimited AI notes for $8 a month.
+- trO Personal: a $99 band people buy and keep. It is thinner and lower-profile than the event band, with no logo and a single small light, so it passes as everyday jewelry. It is their ticket at any trO event and an everyday contact and notes band. trO Pro adds unlimited AI notes for $8 a month.
 
 ## Slide plan and rubric map
 
