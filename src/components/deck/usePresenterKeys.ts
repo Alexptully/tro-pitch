@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { asset } from "@/lib/asset";
 
-function toggleFullscreen() {
+export function toggleFullscreen() {
   if (document.fullscreenElement) {
     void document.exitFullscreen();
     return;
@@ -11,12 +11,18 @@ function toggleFullscreen() {
   void document.documentElement.requestFullscreen({ navigationUI: "hide" });
 }
 
-export function usePresenterKeys() {
+/** Opens the presenter view in its own window, starting on the given slide. Reuses the window if it is already open. */
+export function openPresenterView(slideNumber: number) {
+  window.open(asset(`/presenter/#${slideNumber}`), "tro-presenter");
+}
+
+export function usePresenterKeys(slideNumber: number) {
   const [notesOpen, setNotesOpen] = useState(false);
 
   useEffect(() => {
     const actions: Record<string, () => void> = {
       n: () => setNotesOpen((open) => !open),
+      s: () => openPresenterView(slideNumber),
       f: toggleFullscreen,
       p: () => window.open(asset("/print/"), "_blank"),
       Escape: () => setNotesOpen(false),
@@ -31,7 +37,7 @@ export function usePresenterKeys() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [slideNumber]);
 
   return { notesOpen, toggleNotes: () => setNotesOpen((open) => !open) };
 }

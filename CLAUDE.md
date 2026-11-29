@@ -21,6 +21,7 @@ Keep the slides clean: no progress bar, dots or slide numbers. Each slide's foot
 
 - `npm run dev` starts the deck at http://localhost:3000
 - `/print` (or the P key) is the print version, one landscape page per slide or build step, for PDF export
+- `/presenter` (or the S key) is the presenter view: large notes, the current slide, the next step and a timer. It stays in sync with every open deck tab in the same browser.
 - `npm run check` runs the type checker, the linter with its complexity limit, and the em dash scan. Run it before saying a task is done.
 - Work on a branch and open a pull request. Never push straight to `main`.
 - `scripts/pro-forma/model.py` holds every pro forma input. After changing one, run `python3 scripts/pro-forma/model.py` (writes `src/content/proFormaData.json`, which the slides read through `src/content/proForma.ts`) and `python3 scripts/pro-forma/build_xlsx.py` (rebuilds `trO-pro-forma.xlsx`), and commit all three in the same pull request.
@@ -121,5 +122,5 @@ If your Claude Code setup has the `better-*` skills (`better-ui`, `better-typogr
 1. Every required section from the brief is clearly visible, and each slide's footer tag says which one it covers.
 2. There are no em dashes anywhere in the project.
 3. Every stat has a source in its slide's footer and an entry on the sources page.
-4. Keyboard navigation, speaker notes (N), full screen (F) and print-to-PDF (P) all work.
+4. Keyboard navigation, speaker notes (N), the synced presenter view (S), full screen (F) and print-to-PDF (P) all work.
 5. `npm run check` passes with no errors.

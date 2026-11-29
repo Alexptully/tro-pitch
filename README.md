@@ -35,9 +35,18 @@ The presentation is a website that runs in your browser. The live version is at 
 | → or Space, or click | Next step or slide |
 | ← | Back |
 | N | Show or hide the speaker notes, with who presents the slide |
+| S | Open the presenter view in a new window |
 | F | Full screen |
 | P | Open the print version |
 | Home and End | First and last slide |
+
+### Present on two screens
+
+1. Open the deck and press S. The presenter view opens in a new window with large speaker notes, the current slide, a small preview of what's up next and a talk timer.
+2. Drag the deck window onto the projector or board screen and press F to make it full screen. Keep the presenter view on your laptop.
+3. Advance from either window (arrow keys, Space, or the Back and Next buttons in the presenter view). The two windows stay on the same slide and step.
+
+Both windows have to be open in the same browser on the same computer, because they sync through the browser itself. In the presenter view, "Open the slides for the audience" opens the deck if you started there instead.
 
 The address bar shows the slide number (`/#9`), so you can jump straight to the part you are rehearsing. Slides 1 to 12 are the pitch (about 6 minutes). Slides 13 to 15 are the appendix: the Business Model Canvas, the pro forma by year and the sources.
 
