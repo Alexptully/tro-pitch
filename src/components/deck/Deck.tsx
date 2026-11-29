@@ -17,7 +17,7 @@ export function Deck() {
   const slideStepCounts = useMemo(() => slides.map((slide) => slide.steps), []);
   const { index, step, ready, handlePointerDown, handlePointerUp, handleContextMenu } = useDeckNavigation(slideStepCounts);
   const slide = slides[index];
-  const { notesOpen, toggleNotes } = usePresenterKeys();
+  const { notesOpen, toggleNotes } = usePresenterKeys(index + 1);
   const cursorIsIdle = useIdleCursor();
   const scale = useStageScale();
 

@@ -1,23 +1,26 @@
 "use client";
 
-import { Printer, X } from "@phosphor-icons/react";
+import { Monitor, Printer, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { speakerFor } from "@/content/config";
 import { asset } from "@/lib/asset";
 import { easeDrawn } from "@/lib/motion";
+import { Button } from "./Button";
+import { openPresenterView } from "./usePresenterKeys";
 import type { SlideDefinition } from "./slides";
 
 const shortcuts = [
   ["Next", "→ or Space"],
   ["Back", "←"],
   ["Notes", "N"],
+  ["Presenter view", "S"],
   ["Full screen", "F"],
   ["Print", "P"],
 ];
 
 type NotesPanelProps = { open: boolean; slide: SlideDefinition; slideNumber: number; step: number; onClose: () => void };
 
-function notesForStep(slide: SlideDefinition, step: number) {
+export function notesForStep(slide: SlideDefinition, step: number) {
   return slide.notes.length === slide.steps ? [slide.notes[step]] : slide.notes;
 }
 
@@ -47,13 +50,17 @@ export function NotesPanel({ open, slide, slideNumber, step, onClose }: NotesPan
               {speaker && <p className="text-sm font-semibold text-accent">{speaker} presents</p>}
             </div>
             <div className="flex items-center gap-1">
-              <a href={asset("/print/")} target="_blank" className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-ink-muted hover:bg-paper hover:text-ink">
+              <Button onClick={() => openPresenterView(slideNumber)}>
+                <Monitor size={18} weight="bold" aria-hidden />
+                Open presenter view
+              </Button>
+              <Button href={asset("/print/")}>
                 <Printer size={18} weight="bold" aria-hidden />
                 Print or save as PDF
-              </a>
-              <button type="button" onClick={onClose} aria-label="Close notes" className="rounded-full p-2 text-ink-muted hover:bg-paper hover:text-ink">
+              </Button>
+              <Button onClick={onClose} label="Close notes" className="px-2">
                 <X size={18} weight="bold" aria-hidden />
-              </button>
+              </Button>
             </div>
           </div>
           <div className="space-y-3 overflow-y-auto px-6 pt-3 pb-4 text-base leading-relaxed">

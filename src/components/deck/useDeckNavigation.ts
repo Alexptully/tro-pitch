@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useDeckSync, type PositionOrigin } from "./useDeckSync";
 
-export type DeckPosition = { index: number; step: number; direction: 1 | -1; ready: boolean };
+export type DeckPosition = { index: number; step: number; direction: 1 | -1; ready: boolean; origin: PositionOrigin };
 
 const SWIPE_DISTANCE_PX = 60;
 const INTERACTIVE_SELECTOR = "a, button, input, [data-interactive]";
@@ -22,7 +23,7 @@ function moveTo(current: DeckPosition, requested: number, slideCount: number, st
   return { ...current, index, step, direction: index > current.index ? 1 : -1 };
 }
 
-function advance(current: DeckPosition, stepCounts: number[]): DeckPosition {
+export function advance(current: DeckPosition, stepCounts: number[]): DeckPosition {
   if (current.step < stepCounts[current.index] - 1) return { ...current, step: current.step + 1, direction: 1 };
   return moveTo(current, current.index + 1, stepCounts.length);
 }
@@ -31,6 +32,17 @@ function retreat(current: DeckPosition, stepCounts: number[]): DeckPosition {
   if (current.step > 0) return { ...current, step: current.step - 1, direction: -1 };
   const previous = clampIndex(current.index - 1, stepCounts.length);
   return moveTo(current, previous, stepCounts.length, stepCounts[previous] - 1);
+}
+
+/** Tags a move made in this tab so it gets shared with the other tabs. Returns the same object when nothing moved. */
+function markLocal(current: DeckPosition, next: DeckPosition): DeckPosition {
+  if (next === current) return current;
+  return { ...next, origin: "local" };
+}
+
+function fromRemote(current: DeckPosition, index: number, step: number): DeckPosition {
+  if (current.index === index && current.step === step) return current;
+  return { ...current, index, step, direction: index > current.index || (index === current.index && step > current.step) ? 1 : -1, ready: true, origin: "remote" };
 }
 
 function startsOnControl(event: PointerEvent | MouseEvent) {
@@ -43,14 +55,16 @@ function hasModifier(event: KeyboardEvent) {
 
 export function useDeckNavigation(stepCounts: number[]) {
   const slideCount = stepCounts.length;
-  const [position, setPosition] = useState<DeckPosition>({ index: 0, step: 0, direction: 1, ready: false });
+  const [position, setPosition] = useState<DeckPosition>({ index: 0, step: 0, direction: 1, ready: false, origin: "initial" });
   const pointerStart = useRef<number | null>(null);
 
-  const goTo = useCallback((index: number) => setPosition((current) => moveTo(current, index, slideCount)), [slideCount]);
+  const goTo = useCallback((index: number) => setPosition((current) => markLocal(current, moveTo(current, index, slideCount))), [slideCount]);
   const step = useCallback(
-    (offset: 1 | -1) => setPosition((current) => (offset === 1 ? advance(current, stepCounts) : retreat(current, stepCounts))),
+    (offset: 1 | -1) => setPosition((current) => markLocal(current, offset === 1 ? advance(current, stepCounts) : retreat(current, stepCounts))),
     [stepCounts],
   );
+  const applyRemote = useCallback((index: number, remoteStep: number) => setPosition((current) => fromRemote(current, index, remoteStep)), []);
+  useDeckSync(position, applyRemote);
 
   useEffect(() => {
     const followHash = () => setPosition((current) => ({ ...moveTo(current, slideIndexFromHash(slideCount), slideCount), ready: true }));
@@ -115,5 +129,5 @@ export function useDeckNavigation(stepCounts: number[]) {
     [step],
   );
 
-  return { ...position, goTo, handlePointerDown, handlePointerUp, handleContextMenu };
+  return { ...position, goTo, move: step, handlePointerDown, handlePointerUp, handleContextMenu };
 }
