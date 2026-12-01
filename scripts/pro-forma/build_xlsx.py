@@ -68,7 +68,7 @@ LAYOUT = [
     ("gm", "Gross margin", PCT),
     (None, None, None),
     ("sga_h", "SG&A (Operating Expenses)", None),
-    ("team", "Team pay, benefits and payroll tax", CUR),
+    ("team", "Team pay (the five founders take no salary)", CUR),
     ("rd", "Hardware R&D and firmware", CUR),
     ("cloud", "Cloud and software", CUR),
     ("sales", "Event sales and brand marketing", CUR),
@@ -102,7 +102,7 @@ ASSUMPTIONS = [
     ("event_price", "Event fee per attendee, per event", CUR2, "Team estimate. Printed badges cost $1 to $3 each (vFairs) and smart-badge rental runs $22 to $33 a device (Skift Meetings). The fee replaces the badge and the door scan."),
     ("booth_price", "Exhibitor lead capture, per booth per event", CUR, "Low end of the $255 to $685 first licence on 2026 show order forms (Vendelux)."),
     ("booths_per_1000", "Booths sold per 1,000 attendees", NUM, "Team estimate across all events, including the many with no expo floor."),
-    ("event_band_cost", "Landed cost of one event band", CUR2, "Team estimate at 10,000-unit volume: ESP32-C3, NFC, mic, battery, LEDs and an injection-molded band."),
+    ("event_band_cost", "Landed cost of one event band", CUR2, "Team estimate of $5 to $7 at 10,000-unit volume (ESP32-C3, NFC, mic, battery, LEDs and an injection-molded band). The model uses the $6 midpoint."),
     ("event_band_uses", "Events per event band before it retires", NUM, "Team estimate."),
     ("event_logistics", "Shipping, charging, cleaning and loss, per attendee-event", CUR2, "Team estimate, including a 3% loss allowance."),
     ("event_ai", "AI notes, per attendee-event", CUR2, "Team estimate. Speech-to-text runs only when both people agree."),
@@ -110,7 +110,7 @@ ASSUMPTIONS = [
     ("booth_cost", "Support and reporting, per booth", CUR, "Team estimate."),
     ("uses_per_band_month", "Events one band can serve in a month", NUM, "Team estimate. Sets how many bands the fleet needs."),
     ("personal_price", "trO Personal band price", CUR2, "Team estimate. Plaud NotePin sells for $159 (Plaud store)."),
-    ("personal_cost", "trO Personal landed cost, shipping, fees and returns", CUR2, "Team estimate."),
+    ("personal_cost", "trO Personal landed cost, shipping, fees and returns", CUR2, "Team estimate: about $9 for the slimmer band with a nicer finish, plus packaging, shipping, payment fees and a 3% return allowance."),
     ("pro_price", "trO Pro subscription, per month", CUR2, "Team estimate. Plaud Pro is $99.99 a year (Sacra)."),
     ("pro_attach", "Share of Personal buyers who subscribe to Pro", PCT, "Plaud reports that nearly 50% of device buyers move to a paid plan (AI Weekly, 2026). We plan on 45%."),
     ("pro_churn", "Pro monthly churn", PCT, "Team estimate."),
@@ -138,7 +138,7 @@ PROSE = [
     "trO Personal: a band people buy and keep. It works as the ticket at any trO event and as an everyday contact and notes band. trO Pro adds unlimited AI notes.",
     "Row 4 (attendee-events) and row 6 (Personal bands) are our sales plan. They grow from pilots in early 2027 with a spring and fall conference season.",
     "Event band purchases are cash, not EBITDA. We buy bands as the fleet grows and spread each band's cost over its uses in COGS.",
-    "SG&A rows are monthly budgets typed in by year: about 8 people in 2027, 16 in 2028 and 24 in 2029. Personal paid marketing scales with units sold.",
+    "SG&A rows are monthly budgets typed in by year. The five founders take no salary and work for equity, so team pay is zero; contractors for hardware and firmware sit in the R&D row and onsite event techs sit in COGS. Personal paid marketing scales with units sold.",
 ]
 for i, text in enumerate(PROSE):
     ws.cell(assumption_row + len(ASSUMPTIONS) + 2 + i, 1, text).font = BLACK
@@ -217,11 +217,10 @@ uf = wb.create_sheet("Use of Funds")
 pf = "'Pro Forma'"
 a, b = col_letter(FIRST), col_letter(FIRST + 23)
 total = lambda key: f"SUM({pf}!{a}{R[key]}:{b}{R[key]})"
-uf["A1"] = f"Use of funds: where the ${A['raise_amount'] / 1e6:.0f}M seed goes, Jan 2027 to Dec 2028"
+uf["A1"] = f"Use of funds: spending over the first 24 months (Jan 2027 to Dec 2028), paid for by the ${A['raise_amount'] / 1e3:,.0f}K seed and by revenue"
 uf["A1"].font = Font(name=FONT, bold=True, size=13)
 uf["A2"] = "Spending by category over the first 24 months, linked to the Pro Forma sheet. Revenue earned in the same months pays for the rest."
 CATEGORIES = [
-    ("Team", f"={total('team')}", "About 8 people in 2027 and 16 in 2028: hardware, firmware, app, event ops and sales"),
     ("Product", f"={total('rd')}+{total('cloud')}+{pf}!E{R['one']}+{pf}!G{R['one']}", "Hardware R&D, injection-mold tooling, FCC and CE certification, cloud"),
     ("Band fleet and event operations", f"={total('capex')}+{total('cogs')}", "Event bands for the fleet, Personal bands we sell, AI, shipping and onsite techs"),
     ("Go to market", f"={total('sales')}+{total('cac')}", "Event sales, conference presence and Personal launch marketing"),

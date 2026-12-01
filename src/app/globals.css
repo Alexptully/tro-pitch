@@ -5,7 +5,7 @@
 }
 
 @theme static {
-  /* Surfaces: the dark maroon of the HackSC deck. --color-paper matches the band render's backdrop. */
+  /* Surfaces: the dark maroon of our original Figma deck. --color-paper matches the band render's backdrop. */
   --color-paper: #211313;
   --color-paper-raised: #2c1b1a;
   --color-paper-sunken: #180d0d;
@@ -131,8 +131,36 @@
   opacity: 0.07;
 }
 
-/* The vertical ribbed glass from the HackSC title frames, as a soft overlay. */
-/* One pane of the falling glass on the title, after the HackSC intro frames. */
+/* The vertical ribbed glass from the original Figma title frames, as a soft overlay. */
+/* The tap pulse ripple. Scale and fade live in one keyframe list so they always move together. */
+@keyframes tap-ripple {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.tap-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: tap-ripple 3.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite both;
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .tap-ripple {
+    animation: none;
+  }
+}
+
+/* One pane of the falling glass on the title, after the original Figma intro frames. */
 @utility glass-strip {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015) 45%, rgb(0 0 0 / 0.14));
   box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07), inset -18px 0 24px -12px rgb(0 0 0 / 0.25);

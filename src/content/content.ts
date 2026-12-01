@@ -6,6 +6,8 @@ const eventPrice = dollars(assumptions.eventPrice);
 const personalPrice = dollars(assumptions.personalPrice);
 const proPrice = dollars(assumptions.proPrice);
 const [y2027, y2028, y2029] = years;
+/** Team estimate for one event band at 10,000 units. The model uses the midpoint. */
+const bandCostRange = "$5 to $7";
 
 /** Rounds a count for speech and slides: 166,300 reads as "166,000". */
 const roughly = (value: number) => count(Math.round(value / 1000) * 1000);
@@ -14,8 +16,8 @@ export const title = {
   tagline: "Never lose a connection again.",
   visionLines: ["One band gets you in the door", "and remembers everyone you meet."],
   notes: [
-    "Think about the last conference you went to. You stood in line for a badge, met someone great, and by the next morning you couldn't remember their name. We built trO so that never happens again.",
-    "Our vision is one band that gets you into every professional event and remembers everyone you meet there.",
+    "Hi, we're Alex, Cara, Grace, Alana and Shin, and this is trO.",
+    "We're building one band that gets you in the door and remembers everyone you meet.",
   ],
 };
 
@@ -43,10 +45,10 @@ export const problem = {
     outcomes: ["A new client", "A co-founder", "A mentor", "A job offer", "A friend"],
   },
   notes: [
-    "Here's the moment we designed for. Someone leaves a conference having met a dozen people, and on the way to the airport they're already asking who the hardware person was.",
-    "That matters because opportunities come through people. In a LinkedIn survey of almost sixteen thousand members, 70% of people hired in 2016 joined a company where they already had a connection.",
-    "Keeping those connections is hard: 38% of professionals in the same survey struggle to stay in touch. Business events cost about 785 dollars per attendee in 2025, and most of what happens there is forgotten by morning.",
-    "Each of those forgotten names could have been a client, a co-founder, a mentor or a job offer.",
+    "Think about the last conference you went to. You met a dozen people, and by the flight home you were already asking yourself who the hardware person was.",
+    "That matters, because most opportunities come through people. In a LinkedIn survey of almost sixteen thousand members, 70% of people hired in 2016 joined a company where they already knew someone.",
+    "Staying in touch is the hard part: 38% of professionals in that same survey say they struggle with it. Meanwhile, companies spend about 785 dollars per attendee to send people to these events.",
+    "Every name we lose could have been a client, a co-founder, a mentor or a job offer.",
   ],
 };
 
@@ -72,8 +74,8 @@ export const customerProfile = {
   ],
   columns: { jobs: "Jobs", pains: "Pains", gains: "Gains" },
   notes: [
-    "trO has two customers. The attendee wears it. They want to get in, meet the right people and remember those conversations, and today they get a line at check-in and names that blur by evening.",
-    "The organizer pays: conference companies, associations, corporate event teams and career centers. Today they buy badges, door scanning and lead retrieval from separate vendors, and they still have no record of who met whom. trO replaces all of it and gives them that record.",
+    "trO has two customers. The first is the attendee, who wears the band. They want to get in quickly, meet the right people and remember what they talked about. Today they wait in line for a badge, and by evening most of the names are gone.",
+    "The second is the organizer, who pays for it. Today they buy badges, door scanning and lead retrieval from separate vendors, and they still can't tell who met whom. trO replaces all of that and gives them the record.",
   ],
 };
 
@@ -155,17 +157,17 @@ export const solution = {
       { id: "nfc", name: "NFC and LEDs", detail: "Opens the gate and swaps contacts" },
       { id: "mic", name: "Mic and button", detail: "Press to talk" },
     ],
-    cost: dollars(assumptions.eventBandCost),
+    cost: bandCostRange,
     costCaption: "landed cost per event band at 10,000 units (team estimate)",
   },
   notes: [
-    "It starts at the door. Your band is your ticket, so you tap the gate and walk in, with no badge to print and no line at a scanner.",
-    "When you meet someone, you tap bands. Both buzz, and you're in each other's follow-up list. Nobody pulls out a phone or spells their name.",
-    "If both people agree, trO takes notes and a light blinks so everyone knows. If either says no, the tap only swaps contact info. California requires everyone's consent to record a private conversation, so we built consent into the hardware.",
-    "If a thought comes to you after the conversation, press the button and say it out loud. trO files it under the right person.",
-    "After the event you get one email: everyone you met, their contact info, the notes and your voice notes, sorted by person.",
-    `There are two ways to wear it. trO Events bands come back at the exit, and the organizer pays ${eventPrice} per attendee. trO Personal is a thinner ${personalPrice} band with no logo that you keep: it's your ticket at any trO event and your contact swap at every coffee chat, and trO Pro adds unlimited notes for ${proPrice} a month.`,
-    `Our HackSC prototype runs on an ESP32 with NFC, LEDs and a mic. At ten thousand units we estimate each event band costs ${dollars(assumptions.eventBandCost)}.`,
+    "Here's how it works. Your band is your ticket, so you tap the gate and walk straight in.",
+    "When you meet someone, you tap bands. Both of them buzz, and you're saved to each other's contacts without anyone pulling out a phone.",
+    "If you both agree, trO also takes notes, and a light blinks so everyone knows. If either of you says no, it only swaps contact info. California requires everyone's consent to record, so consent is built into the hardware.",
+    "If something comes to mind later, press the button and say it out loud. trO files that note under the right person.",
+    "After the event, you get one email with everyone you met, their contact info and your notes.",
+    `trO comes in two versions. The event band is handed out at the door and returned at the exit, and the organizer pays ${eventPrice} per attendee. trO Personal is a slimmer ${personalPrice} band with no logo that you keep and wear every day, and trO Pro adds unlimited notes for ${proPrice} a month.`,
+    `We already have a working prototype built on an ESP32 with NFC, LEDs and a microphone. At ten thousand units, we expect each event band to cost ${bandCostRange}.`,
   ],
 };
 
@@ -184,7 +186,7 @@ export const vvp = {
   },
   note: "Nothing is recorded unless both people say yes.",
   notes: [
-    "This is trO on one page. One tap checks you in and saves both people's contacts. A light tells everyone notes are on, and that only happens when both people agreed. One button leaves you a voice note. The next morning you have everyone you met in one email.",
+    "Put together, you leave every event with a complete record of who you met and what you talked about, and nobody had to pull out a phone or be recorded without saying yes.",
   ],
 };
 
@@ -205,7 +207,7 @@ export const uvp = {
   ] as const,
   label: "Geoffrey Moore's value proposition template",
   notes: [
-    "In one sentence: for professionals at conferences, trade shows and career fairs who lose track of the people they meet, trO is a wristband that doubles as the event ticket and saves every contact with one tap. Unlike printed badges, QR codes and note-taking pins, trO takes notes only when both people agree and sends one follow-up list after the event.",
+    "Here's our value proposition in one sentence. For professionals who lose track of the people they meet at events, trO is the ticket that also remembers everyone. Unlike badges, QR codes or recording pins, it only takes notes when both people agree, and it sends you one follow-up list afterward.",
   ],
 };
 
@@ -234,8 +236,8 @@ export const strategy = {
   scaleLabel: "Offering level, team estimate (0 to 10)",
   legendHint: "Click a name to hide or show its line",
   notes: [
-    "This is our Blue Ocean strategy canvas. Today's tools each do one job: a ticket app gets you in, and a QR code gets a name across.",
-    "trO eliminates the phone mid-conversation, takes the cost off the attendee, and creates what nobody offers together: memory of what was said, built-in consent and follow-up done for you. The scores are our team's estimates.",
+    "On this strategy canvas, each line is a tool people use today. Ticket apps get you in, QR codes pass along a name, and recording pins capture a conversation, but each one only does its own job.",
+    "trO takes the phone out of the conversation and the cost off the attendee. It also adds three things nobody offers together: it remembers what was said, it asks for consent, and it handles the follow-up for you.",
   ],
 };
 
@@ -263,8 +265,8 @@ export const competition = {
   legend: { full: "Yes", half: "Partly", none: "No" },
   assessment: "Marks are our team's assessment of each product's public pages.",
   notes: [
-    "QR codes and Popl swap a name, and you type your own notes. Eventbrite gets everyone through the door and stops there. Bizzabo's Klik smart badges are our closest competitor. Plaud's NotePin records conversations, but only the wearer decides.",
-    "The top row is the one that matters to us: trO is the only option where both people opt in before any notes are taken, and it's also the ticket.",
+    "Here's how we compare. QR codes and Popl swap a name, and you type your own notes. Eventbrite gets you through the door and stops there. Bizzabo's smart badges are our closest competitor, and Plaud's NotePin records conversations, but only the person wearing it gets a say.",
+    "trO is the only option where both people opt in before any notes are taken, and it's also your ticket.",
   ],
 };
 
@@ -288,9 +290,9 @@ export const market = {
   ],
   footnote: `Every ring is priced at ${eventPrice} per attendee, per event, and counts trO Events only. Rings are not drawn to scale.`,
   notes: [
-    `At ${eventPrice} per attendee, our total addressable market is every business event in the world: 1.65 billion participants in 2025, about ${dollarsShort(tam)} a year.`,
-    `Our serviceable market is North America, where we can ship and support a band fleet: 336 million participants, about ${dollarsShort(sam)}.`,
-    `Our obtainable market is what our plan reaches in 2029: about ${roughly(y2029.attendeeEvents)} attendee-events plus exhibitor lead capture, ${dollarsShort(som)}. That's under a fifth of one percent of North America. trO Personal sales come on top of these rings.`,
+    `At ${eventPrice} per attendee, our total market is every business event in the world: 1.65 billion participants in 2025, or about ${dollarsShort(tam)} a year.`,
+    `We'll start in North America, where we can ship and support the band fleet. That's 336 million participants, about ${dollarsShort(sam)} a year.`,
+    `By 2029, our plan reaches about ${roughly(y2029.attendeeEvents)} attendee-events plus exhibitor lead capture, or ${dollarsShort(som)}. That's under a fifth of one percent of North America.`,
   ],
 };
 
@@ -320,19 +322,19 @@ export const businessModel = {
     revenueLabel: "Revenue",
     expensesLabel: "Costs",
     profitableLabel: "Revenue covers every cost",
-    caption: "Monthly, 2027 to 2029. Conferences slow down in summer and December.",
+    caption: "Monthly, 2027 to 2029. Conferences go quiet each July and January.",
     cashLine: (lowest: number) => `With the ${dollarsShort(assumptions.raise)} seed, cash never drops below ${dollarsShort(lowest)}.`,
   },
   yearLabel: (year: Year) => `${dollarsShort(year.revenue)} revenue`,
   notes: [
-    `trO earns money two ways. Organizers pay ${eventPrice} per attendee, per event, less than renting a smart badge, and it replaces the printed badge and the door scan. Each use costs us about ${dollars(eventCostPerAttendee, 2)}, a ${percent(eventMargin)} gross margin. Exhibitors add lead capture for ${dollars(assumptions.boothPrice)} a booth. Professionals buy trO Personal for ${personalPrice}, and we plan on ${percent(assumptions.proAttach)} paying ${proPrice} a month for Pro, since Plaud reports nearly half its buyers pay for a plan.`,
-    `Revenue grows from ${dollarsShort(y2027.revenue)} in 2027 to ${dollarsShort(y2028.revenue)} in 2028 and ${dollarsShort(y2029.revenue)} in 2029, with gross margin near ${percent(y2029.grossMargin)}. EBITDA turns positive in 2029 at ${dollarsShort(y2029.ebitda)}. The thin line is our costs, and you can see the summer dip when conferences go quiet.`,
+    `We make money in two ways. Organizers pay ${eventPrice} per attendee, which costs us about ${dollars(eventCostPerAttendee, 2)}, so we keep ${percent(eventMargin)}, and exhibitors can add lead capture for ${dollars(assumptions.boothPrice)} a booth. Professionals buy trO Personal for ${personalPrice}, and we expect about ${percent(assumptions.proAttach)} of them to add Pro, close to what Plaud reports for its recording pin.`,
+    `Revenue grows from about ${dollarsShort(y2027.revenue)} in 2027 to ${dollarsShort(y2028.revenue)} in 2028 and ${dollarsShort(y2029.revenue)} in 2029. The dips each July and January are when conferences go quiet. Once trO Personal launches in September 2027, revenue covers our costs every month.`,
   ],
 };
 
 export const funds = {
-  headline: `We're raising a ${dollarsShort(useOfFunds.raise)} seed for the next 24 months`,
-  askCaption: `It covers ${dollarsShort(totalSpendOverRunway)} of spending alongside ${dollarsShort(useOfFunds.revenueOverRunway)} of revenue earned on the way.`,
+  headline: `We're raising a ${dollarsShort(useOfFunds.raise)} seed`,
+  askCaption: `The seed carries us until trO Personal launches in September 2027, and revenue covers the rest of the ${dollarsShort(totalSpendOverRunway)} we spend over 24 months. None of it goes to salaries.`,
   milestonesLabel: "In 2028",
   milestones: [
     { value: dollarsShort(y2028.revenue), caption: "revenue" },
@@ -340,17 +342,17 @@ export const funds = {
     { value: count(Math.round((y2027.personalUnits + y2028.personalUnits) / 100) * 100), caption: "Personal bands sold to date" },
     { value: count(Math.round(y2028.subscribersAtEnd / 100) * 100), caption: "trO Pro subscribers" },
   ],
-  reserveLine: (cash: number) => `We reach December 2028 with ${dollarsShort(cash)} in the bank, and the plan turns EBITDA-positive in 2029.`,
+  reserveLine: (cash: number) => `Cash never drops below ${dollarsShort(useOfFunds.lowestCash)}, and we reach December 2028 with ${dollarsShort(cash)} in the bank.`,
   notes: [
-    `We're raising a ${dollarsShort(useOfFunds.raise)} seed round to cover 24 months. Just under half goes to the team, growing to about sixteen people, and the rest pays for the band fleet, sales, tooling, certification and a privacy review.`,
-    `In 2028 that gets us to ${dollarsShort(y2028.revenue)} in revenue, about ${roughly(y2028.attendeeEvents)} attendee-events and ${count(Math.round(y2028.subscribersAtEnd / 100) * 100)} Pro subscribers. We reach December 2028 with about ${dollarsShort(useOfFunds.cashAtMilestone)} in the bank, and the plan turns profitable at the EBITDA line in 2029.`,
+    `We're raising ${dollarsShort(useOfFunds.raise)}. It carries us through our first year, paying for tooling, certification, the first band fleet and the trO Personal launch before revenue catches up. None of it goes to salaries, because all five of us are working for equity.`,
+    `By the end of 2028, we expect ${dollarsShort(y2028.revenue)} in revenue, about ${roughly(y2028.attendeeEvents)} attendee-events and ${count(Math.round(y2028.subscribersAtEnd / 100) * 100)} Pro subscribers, with about ${dollarsShort(useOfFunds.cashAtMilestone)} in the bank.`,
   ],
 };
 
 export const closing = {
   signoff: "Thank you.",
   notes: [
-    "We're building one band that gets you in the door and remembers everyone you meet, so the people you meet at events turn into clients, co-founders and careers. Thank you. We're happy to take questions.",
+    "We're building one band that gets you in the door and remembers everyone you meet, so the people you meet at an event stay in your life after it. Thank you, and we're happy to take questions.",
   ],
 };
 
@@ -367,13 +369,15 @@ export const canvas = {
     relationships: { title: "Customer relationships", items: ["Pilot event first, then an annual contract", "Event-day support", "Self-serve app for Personal owners"] },
     channels: { title: "Channels", items: ["Direct sales to conference organizers", "Exhibitors who see trO at shows", "Online store for trO Personal"] },
     segments: { title: "Customer segments", items: ["Payers: conference organizers, associations, corporate event teams, career centers", "Wearers: attendees, exhibitors and Personal owners"] },
-    costs: { title: "Cost structure", items: ["Team pay", "Band fleet and event operations", "Cloud and AI notes", "Certification, privacy and legal"] },
+    costs: { title: "Cost structure", items: ["Band fleet and event operations", "Hardware and firmware contractors", "Cloud and AI notes", "Certification, privacy and legal"] },
     revenue: {
       title: "Revenue streams",
       items: [`${eventPrice} per attendee, per event`, `${dollars(assumptions.boothPrice)} per booth for lead capture`, `${personalPrice} per Personal band`, `${proPrice} a month for trO Pro`],
     },
   },
-  notes: ["Our Business Model Canvas, for the appendix and for questions."],
+  notes: [
+    "Here's the whole business on one canvas. Organizers and exhibitors pay for events, and professionals buy Personal bands and Pro. Our biggest costs are the band fleet and event operations.",
+  ],
 };
 
 export const proFormaDetail = {
@@ -389,13 +393,17 @@ export const proFormaDetail = {
   assumptions: [
     `${eventPrice} per attendee, per event, at ${percent(eventMargin)} gross margin`,
     `${dollars(assumptions.boothPrice)} per exhibitor booth for lead capture`,
-    `${dollars(assumptions.eventBandCost)} per event band, reused for ${assumptions.eventBandUses} events`,
+    `${bandCostRange} per event band (the model uses ${dollars(assumptions.eventBandCost)}), reused for ${assumptions.eventBandUses} events`,
+    "No salaries: the five founders work for equity",
     `${personalPrice} Personal band, ${proPrice} a month Pro, ${percent(assumptions.proAttach)} attach`,
     `${dollarsShort(useOfFunds.raise)} seed raised in January 2027`,
   ],
   assumptionsLabel: "Key assumptions (team estimates)",
   linkLabel: "Open the full pro forma spreadsheet",
-  notes: ["The full monthly model is in our spreadsheet. Every assumption is written out under the cash rows, with the comparable it came from."],
+  fileNote: "The full 36-month model, with every assumption and its source, is in trO-pro-forma.xlsx.",
+  notes: [
+    `Here's the same plan by year. Gross margin stays around ${percent(y2029.grossMargin)}, and because the five of us aren't taking salaries, EBITDA turns positive in 2028 at ${dollarsShort(y2028.ebitda)} and reaches ${dollarsShort(y2029.ebitda)} in 2029.`,
+  ],
 };
 
 export const appendix = {

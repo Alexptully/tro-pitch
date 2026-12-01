@@ -3,10 +3,8 @@ export const team = {
   productName: "trO",
   /** Shown on the title and closing slides, in this order. */
   members: ["Alex", "Cara", "Grace", "Alana", "Shin"],
-  /** Opens from the pro forma appendix slide. Paste the share link of our Google Sheets copy. */
+  /** Opens from the pro forma slide. Paste the share link of our Google Sheets copy. */
   proFormaLink: "[PRO FORMA SHEET LINK]",
-  /** Opens from the closing slide's notes. */
-  figmaLink: "https://www.figma.com/design/MoUjPy1XtogYnkaN2SbguU/Hack-SC?node-id=282-314",
 };
 
 /**
@@ -17,8 +15,8 @@ export const speakerSections = [
   { speaker: "Alex", from: 1, to: 2 },
   { speaker: "Cara", from: 3, to: 4 },
   { speaker: "Grace", from: 5, to: 7 },
-  { speaker: "Alana", from: 8, to: 9 },
-  { speaker: "Shin", from: 10, to: 12 },
+  { speaker: "Alana", from: 8, to: 11 },
+  { speaker: "Shin", from: 12, to: 14 },
 ];
 
 export function isPlaceholder(value: string) {

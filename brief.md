@@ -30,9 +30,9 @@ An earlier version of the assignment (W10S20) asked for a venture at the interse
 
 ## The venture
 
-trO comes from our HackSC 2026 Figma deck ("Hack SC"). It is a wristband for professional events of every kind (conferences, trade shows, career fairs, association and corporate events), not only USC events. The band is also the event ticket: the organizer links it to a registration and you tap the gate to check in. You tap bands to swap contact info, the band takes notes on the conversation only when both people agree, and you can press a button to leave yourself a voice note. After the event you get one email with everyone you met, their contact info, the notes and your voice notes, sorted by person. The prototype uses a Seeed ESP32, NFC, LEDs, a microphone and a button. Vision line for the pitch: "One band gets you in the door and remembers everyone you meet."
+trO started as a working prototype our team built in 2026. It is a wristband for professional events of every kind (conferences, trade shows, career fairs, association and corporate events), not only USC events. The band is also the event ticket: the organizer links it to a registration and you tap the gate to check in. You tap bands to swap contact info, the band takes notes on the conversation only when both people agree, and you can press a button to leave yourself a voice note. After the event you get one email with everyone you met, their contact info, the notes and your voice notes, sorted by person. The prototype uses a Seeed ESP32, NFC, LEDs, a microphone and a button. Vision line for the pitch: "One band gets you in the door and remembers everyone you meet."
 
-Business model (team decision for this pitch, built to be profitable as a company rather than a hackathon project):
+Business model (team decision for this pitch, built to be profitable as a company):
 
 - trO Events: organizers pay $9 per attendee, per event. The band replaces the printed badge and the door scan, and it comes back at the exit to be cleaned, charged and reused. Exhibitors can add lead capture for $295 a booth.
 - trO Personal: a $99 band people buy and keep. It is thinner and lower-profile than the event band, with no logo and a single small light, so it passes as everyday jewelry. It is their ticket at any trO event and an everyday contact and notes band. trO Pro adds unlimited AI notes for $8 a month.
@@ -50,12 +50,14 @@ Business model (team decision for this pitch, built to be profitable as a compan
 | 7 | Blue Ocean strategy canvas | Strategy |
 | 8 | Competitive analysis chart | Competitive analysis |
 | 9 | TAM, SAM and SOM | TAM, SAM and SOM |
-| 10 | Business model and pro forma | Pro forma |
-| 11 | Use of funds | Use of funds |
-| 12 | Close | Vision |
-| A1 | Business Model Canvas | Business Model Canvas |
-| A2 | Pro forma detail | Pro forma |
-| A3 | Sources | |
+| 10 | Business Model Canvas | Business Model Canvas |
+| 11 | Business model: unit economics and the monthly revenue and cost chart | Business model |
+| 12 | Pro forma by year | Pro forma |
+| 13 | Use of funds | Use of funds |
+| 14 | Close | Vision |
+| A1 | Sources | |
+
+The Business Model Canvas and the pro forma are part of the spoken pitch, which takes the deck to 14 slides including the title and close, against the 10 to 12 in the assignment. The speaker notes run about 6.5 minutes at 150 words a minute.
 
 ## Numbers and sources
 
@@ -71,16 +73,16 @@ Team estimates, labeled as estimates wherever they appear:
 
 All of these live in `scripts/pro-forma/model.py`, the one source for the spreadsheet and the slides.
 
-- $9 per attendee, per event; $16 landed cost per event band at 10,000 units, reused for 40 events; $2.75 cost per attendee-event (69% gross margin).
+- $9 per attendee, per event; $5 to $7 landed cost per event band at 10,000 units (the model uses $6), reused for 40 events; $2.50 cost per attendee-event (72% gross margin).
 - $295 per exhibitor booth; 6 booths per 1,000 attendees.
-- trO Personal at $99 with a $40 landed cost; trO Pro at $8 a month, 45% attach, 3% monthly churn.
+- trO Personal at $99 with a $22 cost (band, packaging, shipping, payment fees and returns); trO Pro at $8 a month, 45% attach, 3% monthly churn.
 - Sales plan: about 58,000 attendee-events in 2027, 166,000 in 2028 and 478,000 in 2029; Personal launches September 2027 and sells about 55,000 bands in 2029.
-- Team of about 8 in 2027, 16 in 2028 and 24 in 2029.
-- $4M seed in January 2027. Revenue is $1.0M, $4.2M and $12.2M; EBITDA turns positive in 2029 at about $1.0M; cash never drops below about $600K.
+- No salaries: the five founders work for equity. Hardware and firmware contractors sit in the R&D budget, and onsite event techs sit in COGS.
+- $750K seed in January 2027. Revenue is $1.0M, $4.2M and $12.2M; gross margin is about 77%; EBITDA is about ($0.2M) in 2027, $1.6M in 2028 and $6.1M in 2029; cash never drops below about $346K.
 
-The hackathon deck's "60 to 75% of people got their job through their network" and "50%+ of professionals don't follow up after events" had no sources, so the deck uses the LinkedIn figures instead.
+Our earlier deck's "60 to 75% of people got their job through their network" and "50%+ of professionals don't follow up after events" had no sources, so the deck uses the LinkedIn figures instead.
 
 ## Placeholders the team fills in (`src/content/config.ts`)
 
-- Who presents which slides (a first guess is in place: Alex 1 to 2, Cara 3 to 4, Grace 5 to 7, Alana 8 to 9, Shin 10 to 12)
-- Links to the Google Sheet copy of the pro forma and the Figma file
+- Who presents which slides (current split: Alex 1 to 2, Cara 3 to 4, Grace 5 to 7, Alana 8 to 11, Shin 12 to 14)
+- The link to the Google Sheet copy of the pro forma

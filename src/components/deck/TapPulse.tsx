@@ -6,7 +6,10 @@ import { easeDrawn } from "@/lib/motion";
 /**
  * The deck's motif: a gold node that sends out rings when two bands connect.
  * Static rings are always drawn so the printed PDF keeps the shape; animated rings ripple on top.
+ * Ripples run as one CSS animation (see .tap-ripple in globals.css) so their growth and fade can never drift apart.
+ * When motion animated scale and opacity separately, a loop restart could show a full-size ring at full brightness for a frame.
  */
+const RIPPLE_SECONDS = 3.2;
 type TapPulseProps = {
   size: number;
   /** Faint resting rings, as fractions of the radius. */
@@ -47,15 +50,14 @@ export function TapPulse({ size, rings = [0.42, 0.7, 1], ripples = 2, nodeRadius
         />
       ))}
       {Array.from({ length: ripples }, (_, index) => (
-        <motion.circle
+        <circle
           key={`ripple-${index}`}
           r={radius}
           fill="none"
           stroke="var(--color-accent)"
           strokeWidth={2.5}
-          initial={{ scale: 0.05, opacity: 0 }}
-          animate={{ scale: [0.05, 1], opacity: [0.7, 0] }}
-          transition={{ duration: 3.2, ease: "easeOut", repeat: Infinity, delay: delay + 0.4 + (index * 3.2) / ripples }}
+          className="tap-ripple"
+          style={{ animationDelay: `${delay + 0.4 + (index * RIPPLE_SECONDS) / ripples}s` }}
         />
       ))}
       <motion.circle

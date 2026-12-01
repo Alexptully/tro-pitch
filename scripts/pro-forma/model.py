@@ -16,7 +16,7 @@ A = dict(
     event_price=9.00,  # vs printed badges at $1 to $3 (vFairs) and smart-badge rental at $22 to $33 (Skift Meetings, Captag)
     booth_price=295.00,  # exhibitor lead capture, low end of $255 to $685 per show (Vendelux, 2026 order forms)
     booths_per_1000=6,  # booths sold per 1,000 attendees, across all events (many events have no expo)
-    event_band_cost=16.00,  # landed cost of one event band at 10k-unit volume
+    event_band_cost=6.00,  # landed cost of one event band at 10k-unit volume: team estimate of $5 to $7, midpoint
     event_band_uses=40,  # events before a band is retired
     event_logistics=1.40,  # shipping, charging, cleaning and a 3% loss allowance, per attendee-event
     event_ai=0.25,  # speech-to-text and summaries, per attendee-event
@@ -25,13 +25,13 @@ A = dict(
     uses_per_band_month=3,  # how many events one band can serve in a month
     # trO Personal: a band you own and wear every day, with an optional Pro subscription.
     personal_price=99.00,
-    personal_cost=40.00,  # landed band, packaging, shipping to the customer, payment fees, 3% returns
+    personal_cost=22.00,  # slimmer band with a nicer finish (about $9), packaging, shipping to the customer, payment fees, 3% returns
     pro_price=8.00,  # per month; Plaud Pro is $99.99 a year (Sacra)
     pro_attach=0.45,  # share of buyers who subscribe; Plaud reports nearly 50% (AI Weekly, 2026)
     pro_churn=0.03,  # monthly
     pro_cost=1.30,  # AI, cloud and payment fees per subscriber-month
     personal_cac=30.00,  # marketing spend per personal band sold
-    raise_amount=4_000_000,  # seed round, January 2027
+    raise_amount=750_000,  # seed round, January 2027; sized so cash never drops much below $350K
 )
 
 # Attendee-events per month: pilots in early 2027, then growth with a spring and fall conference season.
@@ -47,7 +47,7 @@ HOLIDAY = {10: 1.6, 11: 1.9}
 
 # Monthly operating budgets by year (2027, 2028, 2029).
 BUDGET = dict(
-    team=[95_000, 210_000, 330_000],  # founders' pay, engineers, ops and sales; about 8, 16 and 24 people
+    team=[0, 0, 0],  # the five founders take no salary and work for equity
     hardware_rd=[30_000, 20_000, 25_000],  # prototypes, firmware and design contractors
     cloud=[4_000, 12_000, 22_000],
     sales_marketing=[15_000, 35_000, 60_000],  # event sales, conference presence, brand; personal CAC is separate
