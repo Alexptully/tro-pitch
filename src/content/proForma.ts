@@ -68,7 +68,6 @@ const f = data.useOfFunds;
 export const useOfFunds = {
   raise: a.raise_amount,
   categories: [
-    { id: "team", label: "Team", detail: "About 8 people in 2027 and 16 in 2028", amount: f.team },
     { id: "fleet", label: "Bands and event operations", detail: "The event band fleet, Personal bands, AI notes and onsite techs", amount: f.fleet_and_ops },
     { id: "market", label: "Go to market", detail: "Event sales, conference presence and the Personal launch", amount: f.go_to_market },
     { id: "product", label: "Product", detail: "Hardware R&D, mold tooling, FCC and CE certification, cloud", amount: f.product },

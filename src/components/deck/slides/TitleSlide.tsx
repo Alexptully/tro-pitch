@@ -11,7 +11,7 @@ import { TapPulse } from "../TapPulse";
 import { Wordmark } from "../Wordmark";
 import type { SlideProps } from "../slides";
 
-/** The cardinal-to-gold glow and ribbed glass from the HackSC title frames. */
+/** The cardinal-to-gold glow and ribbed glass from the original Figma title frames. */
 export function EmberGlow({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute ${className}`}>

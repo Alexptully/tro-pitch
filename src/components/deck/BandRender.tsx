@@ -19,7 +19,7 @@ export type BandModel = keyof typeof renders;
 type BandRenderProps = { className?: string; variants?: Variants; alt?: string; model?: BandModel };
 
 /**
- * Band renders on transparent backgrounds. The event band comes from our HackSC Figma; the Personal band is
+ * Band renders on transparent backgrounds. The event band comes from our original Figma; the Personal band is
  * modeled and rendered in Blender by scripts/renders/personal_band.py.
  */
 export function BandRender({ className = "", variants, alt, model = "events" }: BandRenderProps) {

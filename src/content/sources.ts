@@ -50,10 +50,9 @@ export const sources = {
     title: "California Penal Code section 632: recording a confidential communication requires the consent of all parties",
     url: "https://law.justia.com/codes/california/code-pen/part-1/title-15/chapter-1-5/section-632",
   },
-  hacksc: {
-    cite: "trO HackSC prototype, 2026",
-    title: "Our HackSC 2026 Figma deck: the working prototype and its parts",
-    url: "https://www.figma.com/design/MoUjPy1XtogYnkaN2SbguU/Hack-SC?node-id=282-314",
+  prototype: {
+    cite: "trO prototype, 2026",
+    title: "Our working prototype: a Seeed XIAO ESP32-C3 with NFC, LEDs, a microphone and a button",
   },
   eventbriteFees: {
     cite: "Eventbrite, 2026",

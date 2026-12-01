@@ -11,7 +11,7 @@ A web slide deck for the ACAD 183 (Product Management for Challenge-Based Innova
 - Phosphor Icons (`@phosphor-icons/react`), not lucide and not emojis
 - All slide copy, stats, sources and chart data live in one content file (`src/content/content.ts`). All team placeholders (team members, speakers, links) live in one config file (`src/content/config.ts`). Sources live in `src/content/sources.ts`.
 
-The visual reference is the Standard Physics deck, in the dark maroon and gold of our HackSC Figma: one full-bleed stage, huge display type, drawn SVG diagrams that animate in, paper grain, a neutral palette with one accent, and fine-print sources.
+The visual reference is the Standard Physics deck, in the dark maroon and gold of our original Figma: one full-bleed stage, huge display type, drawn SVG diagrams that animate in, paper grain, a neutral palette with one accent, and fine-print sources.
 
 Every slide is drawn on a fixed 1920 by 1080 stage that scales to fit the window, so sizes in code are real pixels at 1080p.
 

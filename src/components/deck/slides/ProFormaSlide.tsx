@@ -8,7 +8,7 @@ import { years } from "@/content/proForma";
 import { Caption, fadeReveal, Headline } from "../primitives";
 
 function SheetLink() {
-  if (isPlaceholder(team.proFormaLink)) return <Caption className="text-fineprint">{proFormaDetail.linkLabel}: {team.proFormaLink}</Caption>;
+  if (isPlaceholder(team.proFormaLink)) return <Caption className="text-fineprint">{proFormaDetail.fileNote}</Caption>;
   return (
     <a href={team.proFormaLink} target="_blank" rel="noreferrer" data-interactive className="flex items-center gap-2 text-caption font-semibold text-accent underline underline-offset-4">
       {proFormaDetail.linkLabel}

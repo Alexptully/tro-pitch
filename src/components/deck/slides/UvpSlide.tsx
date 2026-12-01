@@ -5,7 +5,7 @@ import { uvp } from "@/content/content";
 import { Caption, fadeReveal } from "../primitives";
 
 const partStyle = {
-  frame: "text-point text-ink-faint",
+  frame: "text-lede text-ink-faint",
   fill: "text-lede text-ink",
   benefit: "text-title font-semibold text-accent",
   difference: "text-title font-semibold text-accent",
