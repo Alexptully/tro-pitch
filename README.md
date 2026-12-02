@@ -8,7 +8,7 @@ The presentation is a website that runs in your browser. The live version is at 
 
 | File | What it is |
 | --- | --- |
-| `trO-pro-forma.xlsx` | Our 36-month pro forma, laid out like the course's Google Sheets template. Upload it to Brightspace, or import it into a copy of the template. |
+| `trO-pro-forma.xlsx` | An export of our pro forma Google Sheet with live formulas (2027 by month, 2028 and 2029 by year). Upload it to Brightspace. |
 | `brief.md` | The assignment requirements, the slide plan and where every number comes from |
 | `CLAUDE.md` | Design and writing rules for anyone (or any Claude Code session) editing the deck |
 | `src/content/` | Every word, number and source on the slides |
@@ -48,7 +48,7 @@ The presentation is a website that runs in your browser. The live version is at 
 
 Both windows have to be open in the same browser on the same computer, because they sync through the browser itself. In the presenter view, "Open the slides for the audience" opens the deck if you started there instead.
 
-The address bar shows the slide number (`/#9`), so you can jump straight to the part you are rehearsing. Slides 1 to 12 are the pitch (about 6 minutes). Slides 13 to 15 are the appendix: the Business Model Canvas, the pro forma by year and the sources.
+The address bar shows the slide number (`/#9`), so you can jump straight to the part you are rehearsing. Slides 1 to 14 are the pitch (about 6.5 minutes), including the Business Model Canvas and the pro forma. Slide 15 is the sources.
 
 ## Save it as a PDF for Brightspace
 
@@ -62,12 +62,12 @@ The address bar shows the slide number (`/#9`), so you can jump straight to the 
 - Team names, speakers and links: `src/content/config.ts`. Anything in square brackets, like `[PRO FORMA SHEET LINK]`, still needs a real value.
 - Slide text and speaker notes: `src/content/content.ts`
 - Sources: `src/content/sources.ts`
-- The pro forma: change an assumption in `scripts/pro-forma/model.py`, then run `python3 scripts/pro-forma/model.py` and `python3 scripts/pro-forma/build_xlsx.py`. The first updates the numbers on the slides and the second rebuilds the spreadsheet.
+- The pro forma: our Google Sheet is the source (https://docs.google.com/spreadsheets/d/1UTVsGuQS7-1fd4SCXA2jU1t3ls3OuVafycfrTh_cX2g/edit?usp=sharing). When it changes, copy the new inputs and totals into `scripts/pro-forma/model.py`, then run `python3 scripts/pro-forma/model.py` and `python3 scripts/pro-forma/build_xlsx.py`. The first checks the totals and updates the numbers on the slides; the second rebuilds the spreadsheet.
 
 Before you share a change, run `npm run check`. It runs the type checker, the linter and a scan for em dashes, and it must pass.
 
 ## Before we present
 
 - Check who presents what in `src/content/config.ts` (it's a first guess).
-- Paste the share link of our Google Sheets copy of the pro forma into `proFormaLink`.
+- `proFormaLink` points to our pro forma Google Sheet; the pro forma slide links to it.
 - Read `brief.md`: it lists every team estimate in the pitch, so everyone can answer questions about them.

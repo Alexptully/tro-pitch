@@ -104,7 +104,7 @@ export const slides: SlideDefinition[] = [
     section: "Business model",
     steps: 2,
     printSteps: [0, 1],
-    sourcesByStep: [["proForma", "badgePrinting", "captagRental", "leadRetrieval", "plaudPlans", "plaudAttach"], ["proForma"]],
+    sourcesByStep: [["proForma", "badgePrinting", "captagRental", "plaudPlans", "plaudAttach"], ["proForma"]],
     notes: businessModel.notes,
     Content: BusinessModelSlide,
   },

@@ -59,11 +59,6 @@ export const sources = {
     title: "Eventbrite: Ticketing fees per country (United States: 3.7% + $1.79 per paid ticket, plus 2.9% payment processing)",
     url: "https://www.eventbrite.com/help/en-us/articles/755615/",
   },
-  leadRetrieval: {
-    cite: "Vendelux, 2026",
-    title: "Vendelux: How much does lead retrieval cost? ($255 to $685 per show for the first licence on 2026 order forms)",
-    url: "https://vendelux.com/?p=950430",
-  },
   badgePrinting: {
     cite: "vFairs",
     title: "vFairs: Check-in and badge printing hardware options explained (card badges cost about $1 to $3 each)",
@@ -81,7 +76,8 @@ export const sources = {
   },
   proForma: {
     cite: "trO pro forma (team estimates)",
-    title: "trO pro forma financial model, 36 months, built from the ACAD 183 simplified template (trO-pro-forma.xlsx)",
+    title: "trO Guerilla Financial Pro Forma, our team's Google Sheet (2027 by month, 2028 and 2029 by year), also exported as trO-pro-forma.xlsx",
+    url: "https://docs.google.com/spreadsheets/d/1UTVsGuQS7-1fd4SCXA2jU1t3ls3OuVafycfrTh_cX2g/edit?usp=sharing",
   },
   kimMauborgne: {
     cite: "Kim and Mauborgne, 2005",

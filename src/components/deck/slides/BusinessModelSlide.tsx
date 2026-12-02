@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { businessModel } from "@/content/content";
-import { months, useOfFunds, years } from "@/content/proForma";
+import { months, useOfFunds } from "@/content/proForma";
 import { easeDrawn } from "@/lib/motion";
 import { Caption, fadeReveal, Headline } from "../primitives";
 import type { SlideProps } from "../slides";
@@ -29,10 +29,6 @@ function EventsColumn() {
       <div className="mt-4 flex items-baseline gap-4">
         <p className="text-point font-semibold text-ink-muted figures-tabular">{events.cost}</p>
         <Caption>{events.costCaption}</Caption>
-      </div>
-      <div className="mt-14 flex items-baseline gap-6 border-t border-rule pt-10">
-        <p className="text-title font-semibold text-ink figures-tabular">{events.booth.value}</p>
-        <Caption>{events.booth.caption}</Caption>
       </div>
     </div>
   );
@@ -68,18 +64,23 @@ function ProfitShading() {
   });
 }
 
-function YearAxis() {
-  return years.map((year, offset) => (
-    <g key={year.year}>
-      <line x1={px(offset * 12)} x2={px(offset * 12)} y1={0} y2={CHART.height} stroke="var(--color-rule)" />
-      <text x={px(offset * 12) + 16} y={CHART.height + 50} className="fill-ink text-point font-semibold">
-        {year.year}
-      </text>
-      <text x={px(offset * 12) + 16} y={CHART.height + 88} className="fill-ink-muted text-caption">
-        {businessModel.yearLabel(year)}
+const LAUNCH_MONTH = 8;
+
+/** Month names under the chart, and a marker where trO Personal launches. */
+function MonthAxis() {
+  return (
+    <g>
+      {months.map((month, index) => (
+        <text key={month.index} x={px(index)} y={CHART.height + 46} textAnchor="middle" className="fill-ink-muted text-caption">
+          {month.label}
+        </text>
+      ))}
+      <line x1={px(LAUNCH_MONTH)} x2={px(LAUNCH_MONTH)} y1={-10} y2={CHART.height} stroke="var(--color-accent)" strokeDasharray="6 8" strokeOpacity={0.7} />
+      <text x={px(LAUNCH_MONTH) - 16} y={6} textAnchor="end" className="fill-accent text-caption font-semibold">
+        {businessModel.chart.launchLabel}
       </text>
     </g>
-  ));
+  );
 }
 
 function Chart() {
@@ -87,7 +88,7 @@ function Chart() {
   return (
     <svg viewBox={`-10 -20 ${CHART.width + 200} ${CHART.height + 120}`} className="h-[600px] w-full overflow-visible">
       <ProfitShading />
-      <YearAxis />
+      <MonthAxis />
       <line x1={0} x2={CHART.width} y1={CHART.height} y2={CHART.height} stroke="var(--color-rule)" />
       <motion.path d={line("expenses")} fill="none" stroke="var(--color-rival)" strokeWidth={2.5} initial={{ pathLength: 0 }} animate={{ pathLength: 1, transition: { duration: 1.6, ease: easeDrawn } }} />
       <motion.path

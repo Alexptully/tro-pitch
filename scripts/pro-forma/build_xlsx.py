@@ -1,293 +1,237 @@
-"""Writes trO-pro-forma.xlsx from the inputs in model.py, with live formulas so the sheet recalculates when an input changes."""
+"""Writes trO-pro-forma.xlsx in the layout of the team's Google Sheet, with live formulas, from the inputs in model.py."""
 import os
 import sys
 
 from openpyxl import Workbook
-from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter as col_letter
+from openpyxl.utils import get_column_letter as col
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model  # noqa: E402
 
-A, MONTHS, N = model.A, model.MONTHS, model.N
+A = model.A
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 FONT = "Arial"
-BLUE = Font(name=FONT, color="0000FF")
-BLACK = Font(name=FONT)
-GREEN = Font(name=FONT, color="008000")
-BOLD = Font(name=FONT, bold=True)
-YELLOW = PatternFill("solid", fgColor="FFFF00")
-HEAD = PatternFill("solid", fgColor="E8E2D6")
-CUR = "$#,##0;($#,##0);-"
-CUR2 = "$#,##0.00;($#,##0.00);-"
-NUM = "#,##0;(#,##0);-"
-PCT = "0.0%;(0.0%);-"
+BLUE, BLACK, GREEN, BOLD = Font(name=FONT, color="0000FF"), Font(name=FONT), Font(name=FONT, color="008000"), Font(name=FONT, bold=True)
+YELLOW, HEAD = PatternFill("solid", fgColor="FFFF00"), PatternFill("solid", fgColor="E8E2D6")
+CUR, CUR2, NUM, PCT = "$#,##0;($#,##0);-", "$#,##0.00;($#,##0.00);-", "#,##0;(#,##0);-", "0.0%;(0.0%);-"
 
-FIRST = 2
-LAST = FIRST + N - 1
-YEAR_COL = {y: LAST + 1 + y for y in range(3)}
+MONTH_COLS = list(range(2, 14))  # B..M
+Y1, Y2, Y3 = 14, 15, 16  # N, O, P
+YEAR_COLS = (Y1, Y2, Y3)
 
 wb = Workbook()
 ws = wb.active
 ws.title = "Pro Forma"
-ws["A1"] = "Guerilla Financial Pro Forma: trO (team estimates, monthly, Jan 2027 to Dec 2029)"
+ws["A1"] = "Guerilla Financial Pro Forma: trO (team estimates; 2027 by month, 2028 and 2029 by year)"
 ws["A1"].font = Font(name=FONT, bold=True, size=13)
-for i, month in enumerate(MONTHS):
-    cell = ws.cell(2, FIRST + i, month)
-    cell.font, cell.fill, cell.alignment = BOLD, HEAD, Alignment(horizontal="center")
-for y, column in YEAR_COL.items():
-    cell = ws.cell(2, column, f"FY {model.YEARS[y]}")
+for c, label in zip(MONTH_COLS + list(YEAR_COLS), [m.split()[0] + " 27" for m in model.MONTHS] + ["2027", "2028", "2029"]):
+    cell = ws.cell(2, c, label)
     cell.font, cell.fill, cell.alignment = BOLD, HEAD, Alignment(horizontal="center")
 
-LAYOUT = [
-    ("vol_h", "Volume", None),
-    ("ae", "Attendee-events (one band worn at one event), our sales plan", NUM),
-    ("booths", "Exhibitor booths using trO lead capture", NUM),
-    ("units", "trO Personal bands sold, our sales plan", NUM),
-    ("subs", "trO Pro subscribers (end of month)", NUM),
-    (None, None, None),
-    ("rev_h", "Revenue", None),
-    ("rev_events", "Event fees (organizer pays per attendee)", CUR),
-    ("rev_booths", "Exhibitor lead capture", CUR),
-    ("rev_personal", "trO Personal band sales", CUR),
-    ("rev_pro", "trO Pro subscriptions", CUR),
-    ("rev", "Total revenue", CUR),
-    (None, None, None),
-    ("cogs_h", "Expenses (Cost of Goods Sold)", None),
-    ("c_wear", "Event band wear (landed cost spread over its uses)", CUR),
-    ("c_logi", "Shipping, charging, cleaning and loss", CUR),
-    ("c_ai", "AI notes for events", CUR),
-    ("c_onsite", "Onsite trO tech", CUR),
-    ("c_booth", "Exhibitor support and reporting", CUR),
-    ("c_personal", "trO Personal landed cost, shipping, fees and returns", CUR),
-    ("c_pro", "trO Pro AI, cloud and payment fees", CUR),
-    ("cogs", "Total COGS", CUR),
-    ("gp", "Gross profit", CUR),
-    ("gm", "Gross margin", PCT),
-    (None, None, None),
-    ("sga_h", "SG&A (Operating Expenses)", None),
-    ("team", "Team pay (the five founders take no salary)", CUR),
-    ("rd", "Hardware R&D and firmware", CUR),
-    ("cloud", "Cloud and software", CUR),
-    ("sales", "Event sales and brand marketing", CUR),
-    ("cac", "trO Personal paid marketing", CUR),
-    ("ga", "G&A: office, legal, insurance, accounting, privacy", CUR),
-    ("one", "One-time: privacy review (Mar 2027), tooling (Apr 2027), FCC and CE (Jun 2027)", CUR),
-    ("sga", "Total SG&A", CUR),
-    (None, None, None),
-    ("ebitda", "EBITDA", CUR),
-    (None, None, None),
-    ("cash_h", "Cash", None),
-    ("needed", "Event bands needed this month", NUM),
-    ("fleet", "Event band fleet (end of month)", NUM),
-    ("new", "New event bands bought", NUM),
-    ("capex", "Event band purchases", CUR),
-    ("fund", "Funding raised", CUR),
-    ("flow", "Net cash flow", CUR),
-    ("cash", "Ending cash", CUR),
-]
-R = {}
-row_number = 3
-for key, label, _ in LAYOUT:
-    if key:
-        R[key] = row_number
-        bold = key.endswith("_h") or key in ("rev", "cogs", "gp", "sga", "ebitda", "cash")
-        ws.cell(row_number, 1, label).font = BOLD if bold else BLACK
-    row_number += 1
-FORMAT = {key: fmt for key, _, fmt in LAYOUT if key}
+R = dict(rev_h=3, conf=4, pers_total=5, pers_adds=6, rev_pers=7, rev_pro=8, rev_conf=9, rev=10,
+         cogs_h=12, hw_conf=13, hw_pers=14, ops=15, pro_cost=16, cogs=17, gm=18,
+         sga_h=20, opex=21, sga=22, ebitda=24, cash=25, assume=27)
+LABELS = {
+    "rev_h": "Revenue", "conf": "Conference band customers (attendees served)", "pers_total": "Personal band customers (total)",
+    "pers_adds": "Personal band customers, gross adds", "rev_pers": "Personal band revenue", "rev_pro": "Subscription revenue (trO Pro)",
+    "rev_conf": "Conference band revenue", "rev": "Total revenue", "cogs_h": "Expenses (Cost of Goods Sold)",
+    "hw_conf": "Cost of hardware: conference band fleet", "hw_pers": "Cost of hardware: Personal bands", "ops": "Operations (ship and install per event)",
+    "pro_cost": "Subscription service cost", "cogs": "Total COGS", "gm": "Gross margin", "sga_h": "SG&A (Operating Expenses)",
+    "opex": "Monthly operating costs", "sga": "Total SG&A", "ebitda": "EBITDA", "cash": "Cash balance (end of period)",
+}
+FORMATS = {"conf": NUM, "pers_total": NUM, "pers_adds": NUM, "gm": PCT}
+for key, label in LABELS.items():
+    bold = key.endswith("_h") or key in ("rev", "cogs", "sga", "ebitda", "cash")
+    ws.cell(R[key], 1, label).font = BOLD if bold else BLACK
 
+# Overall Model Assumptions, one column per year.
 ASSUMPTIONS = [
-    ("event_price", "Event fee per attendee, per event", CUR2, "Team estimate. Printed badges cost $1 to $3 each (vFairs) and smart-badge rental runs $22 to $33 a device (Skift Meetings). The fee replaces the badge and the door scan."),
-    ("booth_price", "Exhibitor lead capture, per booth per event", CUR, "Low end of the $255 to $685 first licence on 2026 show order forms (Vendelux)."),
-    ("booths_per_1000", "Booths sold per 1,000 attendees", NUM, "Team estimate across all events, including the many with no expo floor."),
-    ("event_band_cost", "Landed cost of one event band", CUR2, "Team estimate of $5 to $7 at 10,000-unit volume (ESP32-C3, NFC, mic, battery, LEDs and an injection-molded band). The model uses the $6 midpoint."),
-    ("event_band_uses", "Events per event band before it retires", NUM, "Team estimate."),
-    ("event_logistics", "Shipping, charging, cleaning and loss, per attendee-event", CUR2, "Team estimate, including a 3% loss allowance."),
-    ("event_ai", "AI notes, per attendee-event", CUR2, "Team estimate. Speech-to-text runs only when both people agree."),
-    ("event_onsite", "Onsite trO tech, per attendee-event", CUR2, "Team estimate: one tech per event, spread over attendees."),
-    ("booth_cost", "Support and reporting, per booth", CUR, "Team estimate."),
-    ("uses_per_band_month", "Events one band can serve in a month", NUM, "Team estimate. Sets how many bands the fleet needs."),
-    ("personal_price", "trO Personal band price", CUR2, "Team estimate. Plaud NotePin sells for $159 (Plaud store)."),
-    ("personal_cost", "trO Personal landed cost, shipping, fees and returns", CUR2, "Team estimate: about $9 for the slimmer band with a nicer finish, plus packaging, shipping, payment fees and a 3% return allowance."),
-    ("pro_price", "trO Pro subscription, per month", CUR2, "Team estimate. Plaud Pro is $99.99 a year (Sacra)."),
-    ("pro_attach", "Share of Personal buyers who subscribe to Pro", PCT, "Plaud reports that nearly 50% of device buyers move to a paid plan (AI Weekly, 2026). We plan on 45%."),
-    ("pro_churn", "Pro monthly churn", PCT, "Team estimate."),
-    ("pro_cost", "Pro AI, cloud and payment fees, per subscriber-month", CUR2, "Team estimate."),
-    ("personal_cac", "Paid marketing per Personal band sold", CUR2, "Team estimate."),
-    ("raise_amount", "Seed raise (Jan 2027)", CUR, "The ask on our use of funds slide."),
+    ("conference_attendees", "Conference attendees served", NUM, "Team estimate"),
+    ("personal_customers", "New Personal customers", NUM, "Team estimate"),
+    ("monthly_growth", "Customer growth rate per month", PCT, "Team estimate"),
+    ("pro_attach", "Share with a trO Pro subscription", PCT, "Based on competitors' subscription rates (Plaud reports nearly 50%, AI Weekly 2026)"),
+    ("event_price", "Price per person at conferences", CUR2, "Pricing"),
+    ("personal_price", "Price per trO Personal band", CUR2, "Pricing"),
+    ("pro_price", "trO Pro price per month", CUR2, "Pricing"),
+    ("monthly_costs", "Monthly operating costs", CUR, "Team estimate"),
+    ("personal_band_cost", "Cost to make a Personal band", CUR2, "Based on our prototype; team estimate"),
+    ("event_setup_cost", "Cost to ship and install a conference band, per event", CUR2, "Based on our prototype; team estimate"),
+    ("pro_cost", "Cost to serve a Pro subscriber, per month", CUR2, "Based on our prototype; team estimate"),
+    ("monthly_churn", "Monthly churn of active customers", PCT, "Team estimate"),
+    ("fleet_bought", "Conference band fleet bought that year (2 uses per band per month)", NUM, "Team estimate"),
+    ("event_band_cost", "Cost per conference band", CUR2, "Based on our prototype; team estimate"),
 ]
-assumption_row = R["cash"] + 3
-ws.cell(assumption_row, 1, "Overall Model Assumptions").font = BOLD
-ws.cell(assumption_row, 2, "Value").font = BOLD
-ws.cell(assumption_row, 3, "Why we believe it").font = BOLD
+ws.cell(R["assume"], 1, "Overall Model Assumptions").font = BOLD
+for j, header in enumerate(["Year 1 (2027)", "Year 2 (2028)", "Year 3 (2029)", "Source"]):
+    cell = ws.cell(R["assume"], 2 + j, header)
+    cell.font, cell.fill = BOLD, HEAD
 ref = {}
-for k, (key, label, fmt, why) in enumerate(ASSUMPTIONS):
-    r = assumption_row + 1 + k
+for k, (key, label, fmt, source) in enumerate(ASSUMPTIONS):
+    r = R["assume"] + 1 + k
     ws.cell(r, 1, label).font = BLACK
-    cell = ws.cell(r, 2, A[key])
-    cell.font, cell.fill, cell.number_format = BLUE, YELLOW, fmt
-    ws.cell(r, 3, why).font = BLACK
-    ref[key] = f"$B${r}"
+    for y in range(3):
+        cell = ws.cell(r, 2 + y, A[key][y])
+        cell.font, cell.fill, cell.number_format = BLUE, YELLOW, fmt
+    ws.cell(r, 5, source).font = BLACK
+    ref[key] = [f"${col(2 + y)}${r}" for y in range(3)]
+seed_row = R["assume"] + 1 + len(ASSUMPTIONS)
+ws.cell(seed_row, 1, "Seed funding (January 2027)").font = BLACK
+cell = ws.cell(seed_row, 2, A["seed"])
+cell.font, cell.fill, cell.number_format = BLUE, YELLOW, CUR
+SEED = f"$B${seed_row}"
+note_row = seed_row + 2
+for i, text in enumerate([
+    f"Mirrors the team's Google Sheet: {model.SHEET_URL}",
+    "Blue numbers are typed-in inputs, black numbers are formulas and green numbers link to another sheet. Yellow cells are the levers.",
+    "Conference customers and Personal adds are typed in for each 2027 month; 2028 and 2029 come from the assumptions table.",
+    "2028 and 2029 subscription revenue are typed in from the team sheet, which builds them month by month with churn.",
+    "The conference band fleet is bought each year and expensed in COGS, spread over 2027's months by attendees served.",
+]):
+    ws.cell(note_row + i, 1, text).font = BLACK
 
-PROSE = [
-    "How to read this sheet: blue numbers are typed-in assumptions, black numbers are formulas and green numbers link to another sheet. Yellow cells are the levers.",
-    "trO Events: organizers pay a fee for every attendee who wears a trO band. The band is the ticket at the door and the networking tool inside. Bands come back at the exit.",
-    "Exhibitors can add lead capture: every attendee who taps their booth band lands in their lead list, with notes when both people agree.",
-    "trO Personal: a band people buy and keep. It works as the ticket at any trO event and as an everyday contact and notes band. trO Pro adds unlimited AI notes.",
-    "Row 4 (attendee-events) and row 6 (Personal bands) are our sales plan. They grow from pilots in early 2027 with a spring and fall conference season.",
-    "Event band purchases are cash, not EBITDA. We buy bands as the fleet grows and spread each band's cost over its uses in COGS.",
-    "SG&A rows are monthly budgets typed in by year. The five founders take no salary and work for equity, so team pay is zero; contractors for hardware and firmware sit in the R&D row and onsite event techs sit in COGS. Personal paid marketing scales with units sold.",
-]
-for i, text in enumerate(PROSE):
-    ws.cell(assumption_row + len(ASSUMPTIONS) + 2 + i, 1, text).font = BLACK
+
+def put(key, c, value, font=BLACK):
+    cell = ws.cell(R[key], c, value)
+    cell.number_format, cell.font = FORMATS.get(key, CUR), font
 
 
-def put(key, column, value, font=BLACK):
-    cell = ws.cell(R[key], column, value)
-    cell.number_format, cell.font = FORMAT[key], font
+def at(key, c):
+    return f"{col(c)}{R[key]}"
 
 
 def fill_month(i):
-    column = FIRST + i
-    C, P = col_letter(column), col_letter(column - 1)
-    year = i // 12
-    at = lambda key: f"{C}{R[key]}"
-    put("ae", column, int(model.attendee_events[i]), BLUE)
-    put("booths", column, f"={at('ae')}*{ref['booths_per_1000']}/1000")
-    put("units", column, int(model.personal_units[i]), BLUE)
-    previous_subs = "0" if i == 0 else f"{P}{R['subs']}"
-    put("subs", column, f"={previous_subs}*(1-{ref['pro_churn']})+{at('units')}*{ref['pro_attach']}")
-    put("rev_events", column, f"={at('ae')}*{ref['event_price']}")
-    put("rev_booths", column, f"={at('booths')}*{ref['booth_price']}")
-    put("rev_personal", column, f"={at('units')}*{ref['personal_price']}")
-    put("rev_pro", column, f"={at('subs')}*{ref['pro_price']}")
-    put("rev", column, f"=SUM({C}{R['rev_events']}:{C}{R['rev_pro']})")
-    put("c_wear", column, f"={at('ae')}*{ref['event_band_cost']}/{ref['event_band_uses']}")
-    put("c_logi", column, f"={at('ae')}*{ref['event_logistics']}")
-    put("c_ai", column, f"={at('ae')}*{ref['event_ai']}")
-    put("c_onsite", column, f"={at('ae')}*{ref['event_onsite']}")
-    put("c_booth", column, f"={at('booths')}*{ref['booth_cost']}")
-    put("c_personal", column, f"={at('units')}*{ref['personal_cost']}")
-    put("c_pro", column, f"={at('subs')}*{ref['pro_cost']}")
-    put("cogs", column, f"=SUM({C}{R['c_wear']}:{C}{R['c_pro']})")
-    put("gp", column, f"={at('rev')}-{at('cogs')}")
-    put("gm", column, f"=IF({at('rev')}=0,0,{at('gp')}/{at('rev')})")
-    put("team", column, model.BUDGET["team"][year], BLUE)
-    put("rd", column, model.BUDGET["hardware_rd"][year], BLUE)
-    put("cloud", column, model.BUDGET["cloud"][year], BLUE)
-    put("sales", column, model.BUDGET["sales_marketing"][year], BLUE)
-    put("cac", column, f"={at('units')}*{ref['personal_cac']}")
-    put("ga", column, model.BUDGET["g_and_a"][year], BLUE)
-    put("one", column, model.ONE_TIME.get(i, ("", 0))[1], BLUE)
-    put("sga", column, f"=SUM({C}{R['team']}:{C}{R['one']})")
-    put("ebitda", column, f"={at('gp')}-{at('sga')}")
-    put("needed", column, f"=ROUNDUP({at('ae')}/{ref['uses_per_band_month']},0)")
-    previous_fleet = "0" if i == 0 else f"{P}{R['fleet']}"
-    put("fleet", column, f"=MAX({previous_fleet},{at('needed')})")
-    put("new", column, f"={at('fleet')}-{previous_fleet}")
-    put("capex", column, f"={at('new')}*{ref['event_band_cost']}")
-    put("fund", column, f"={ref['raise_amount']}" if i == 0 else 0)
-    put("flow", column, f"={at('ebitda')}-{at('capex')}+{at('fund')}")
-    previous_cash = "" if i == 0 else f"{P}{R['cash']}+"
-    put("cash", column, f"={previous_cash}{at('flow')}")
+    c = MONTH_COLS[i]
+    put("conf", c, model.CONFERENCE_2027[i], BLUE)
+    put("pers_adds", c, model.PERSONAL_ADDS_2027[i], BLUE)
+    put("pers_total", c, f"={at('pers_adds', c)}" if i == 0 else f"={at('pers_total', c - 1)}+{at('pers_adds', c)}")
+    put("rev_pers", c, f"={at('pers_adds', c)}*{ref['personal_price'][0]}")
+    put("rev_pro", c, f"={at('pers_total', c)}*{ref['pro_attach'][0]}*{ref['pro_price'][0]}")
+    put("rev_conf", c, f"={at('conf', c)}*{ref['event_price'][0]}")
+    put("hw_conf", c, f"={ref['fleet_bought'][0]}*{ref['event_band_cost'][0]}*{at('conf', c)}/{ref['conference_attendees'][0]}")
+    put("hw_pers", c, f"={at('pers_adds', c)}*{ref['personal_band_cost'][0]}")
+    put("ops", c, f"={at('conf', c)}*{ref['event_setup_cost'][0]}")
+    put("pro_cost", c, f"={at('pers_total', c)}*{ref['pro_attach'][0]}*{ref['pro_cost'][0]}")
+    put("opex", c, f"={ref['monthly_costs'][0]}")
+    previous_cash = SEED if i == 0 else at("cash", c - 1)
+    put("cash", c, f"={previous_cash}+{at('ebitda', c)}")
 
 
-for i in range(N):
+def fill_totals(c):
+    put("rev", c, f"=SUM({at('rev_pers', c)}:{at('rev_conf', c)})")
+    put("cogs", c, f"=SUM({at('hw_conf', c)}:{at('pro_cost', c)})")
+    put("gm", c, f"=IF({at('rev', c)}=0,0,({at('rev', c)}-{at('cogs', c)})/{at('rev', c)})")
+    put("sga", c, f"={at('opex', c)}")
+    put("ebitda", c, f"={at('rev', c)}-{at('cogs', c)}-{at('sga', c)}")
+
+
+def fill_year_one():
+    a, b = col(MONTH_COLS[0]), col(MONTH_COLS[-1])
+    for key in ("conf", "pers_adds", "rev_pers", "rev_pro", "rev_conf", "hw_conf", "hw_pers", "ops", "pro_cost", "opex"):
+        put(key, Y1, f"=SUM({a}{R[key]}:{b}{R[key]})", BOLD)
+    put("pers_total", Y1, f"={b}{R['pers_total']}", BOLD)
+    fill_totals(Y1)
+    put("cash", Y1, f"={b}{R['cash']}", BOLD)
+
+
+def fill_later_year(c, y):
+    put("conf", c, f"={ref['conference_attendees'][y]}")
+    put("pers_adds", c, f"={ref['personal_customers'][y]}")
+    put("pers_total", c, f"={at('pers_total', c - 1)}+{at('pers_adds', c)}")
+    put("rev_pers", c, f"={at('pers_adds', c)}*{ref['personal_price'][y]}")
+    put("rev_pro", c, model.SUBSCRIPTION_REVENUE[model.YEARS[y]], BLUE)
+    put("rev_conf", c, f"={at('conf', c)}*{ref['event_price'][y]}")
+    put("hw_conf", c, f"={ref['fleet_bought'][y]}*{ref['event_band_cost'][y]}")
+    put("hw_pers", c, f"={at('pers_adds', c)}*{ref['personal_band_cost'][y]}")
+    put("ops", c, f"={at('conf', c)}*{ref['event_setup_cost'][y]}")
+    put("pro_cost", c, f"={at('rev_pro', c)}/{ref['pro_price'][y]}*{ref['pro_cost'][y]}")
+    put("opex", c, f"={ref['monthly_costs'][y]}*12")
+    fill_totals(c)
+    put("cash", c, f"={at('cash', c - 1)}+{at('ebitda', c)}")
+
+
+for i in range(12):
     fill_month(i)
-
-SUMMED = ["ae", "booths", "units", "rev_events", "rev_booths", "rev_personal", "rev_pro", "rev", "c_wear", "c_logi", "c_ai", "c_onsite", "c_booth", "c_personal", "c_pro",
-          "cogs", "gp", "team", "rd", "cloud", "sales", "cac", "ga", "one", "sga", "ebitda", "new", "capex", "fund", "flow"]
-for y, column in YEAR_COL.items():
-    a, b, C = col_letter(FIRST + 12 * y), col_letter(FIRST + 12 * y + 11), col_letter(column)
-    for key in SUMMED:
-        put(key, column, f"=SUM({a}{R[key]}:{b}{R[key]})", BOLD)
-    for key in ("subs", "fleet", "cash"):
-        put(key, column, f"={b}{R[key]}", BOLD)
-    put("gm", column, f"=IF({C}{R['rev']}=0,0,{C}{R['gp']}/{C}{R['rev']})", BOLD)
-ws.cell(R["subs"], 1).comment = Comment("Annual columns show the count at year end.", "trO")
-ws.column_dimensions["A"].width = 64
-for column in range(2, YEAR_COL[2] + 1):
-    ws.column_dimensions[col_letter(column)].width = 12
+    fill_totals(MONTH_COLS[i])
+fill_year_one()
+fill_later_year(Y2, 1)
+fill_later_year(Y3, 2)
+ws.column_dimensions["A"].width = 58
+for c in range(2, Y3 + 1):
+    ws.column_dimensions[col(c)].width = 12
+ws.column_dimensions["E"].width = 14
 ws.freeze_panes = "B3"
 
-# Use of funds: the first 24 months.
+# Use of funds: the first 24 months, by the sheet's own cost lines.
 uf = wb.create_sheet("Use of Funds")
 pf = "'Pro Forma'"
-a, b = col_letter(FIRST), col_letter(FIRST + 23)
-total = lambda key: f"SUM({pf}!{a}{R[key]}:{b}{R[key]})"
-uf["A1"] = f"Use of funds: spending over the first 24 months (Jan 2027 to Dec 2028), paid for by the ${A['raise_amount'] / 1e3:,.0f}K seed and by revenue"
+both = lambda key: f"={pf}!{at(key, Y1)}+{pf}!{at(key, Y2)}"
+uf["A1"] = "Use of funds: spending over the first 24 months (2027 and 2028), paid for by the $750K seed and by revenue"
 uf["A1"].font = Font(name=FONT, bold=True, size=13)
-uf["A2"] = "Spending by category over the first 24 months, linked to the Pro Forma sheet. Revenue earned in the same months pays for the rest."
-CATEGORIES = [
-    ("Product", f"={total('rd')}+{total('cloud')}+{pf}!E{R['one']}+{pf}!G{R['one']}", "Hardware R&D, injection-mold tooling, FCC and CE certification, cloud"),
-    ("Band fleet and event operations", f"={total('capex')}+{total('cogs')}", "Event bands for the fleet, Personal bands we sell, AI, shipping and onsite techs"),
-    ("Go to market", f"={total('sales')}+{total('cac')}", "Event sales, conference presence and Personal launch marketing"),
-    ("G&A, legal and privacy", f"={total('ga')}+{pf}!D{R['one']}", "Office, insurance, accounting and a consent and privacy law review"),
-]
-for j, header in enumerate(["Category", "Amount", "Share", "What it covers"]):
-    cell = uf.cell(4, 1 + j, header)
+for j, header in enumerate(["Category", "Amount", "Share"]):
+    cell = uf.cell(3, 1 + j, header)
     cell.font, cell.fill = BOLD, HEAD
-for k, (name, formula, detail) in enumerate(CATEGORIES):
-    r = 5 + k
+CATEGORIES = [
+    ("Operating costs ($85K a month in 2027, $125K in 2028)", both("opex")),
+    ("Event operations: shipping and setup", both("ops")),
+    ("trO Personal bands", both("hw_pers")),
+    ("Conference band fleet", both("hw_conf")),
+    ("trO Pro service", both("pro_cost")),
+]
+for k, (name, formula) in enumerate(CATEGORIES):
+    r = 4 + k
     uf.cell(r, 1, name).font = BLACK
     cell = uf.cell(r, 2, formula)
     cell.number_format, cell.font = CUR, GREEN
-    uf.cell(r, 4, detail).font = BLACK
-total_row = 5 + len(CATEGORIES)
+total_row = 4 + len(CATEGORIES)
 uf.cell(total_row, 1, "Total spending, 24 months").font = BOLD
-cell = uf.cell(total_row, 2, f"=SUM(B5:B{total_row - 1})")
+cell = uf.cell(total_row, 2, f"=SUM(B4:B{total_row - 1})")
 cell.number_format, cell.font = CUR, BOLD
 for k in range(len(CATEGORIES)):
-    cell = uf.cell(5 + k, 3, f"=B{5 + k}/$B${total_row}")
-    cell.number_format = PCT
+    uf.cell(4 + k, 3, f"=B{4 + k}/$B${total_row}").number_format = PCT
 LINKS = [
-    ("Revenue earned over the same 24 months", f"={total('rev')}"),
-    ("Cash at Dec 2028", f"={pf}!{b}{R['cash']}"),
-    ("Lowest cash balance in the 36 months", f"=MIN({pf}!{col_letter(FIRST)}{R['cash']}:{col_letter(LAST)}{R['cash']})"),
-    ("Attendee-events in 2028", f"={pf}!{col_letter(YEAR_COL[1])}{R['ae']}"),
-    ("trO Pro subscribers at Dec 2028", f"={pf}!{b}{R['subs']}"),
-    ("Event bands in the fleet at Dec 2028", f"={pf}!{b}{R['fleet']}"),
+    ("Revenue over the same 24 months", both("rev"), CUR),
+    ("Lowest cash balance (2027, by month)", f"=MIN({pf}!B{R['cash']}:M{R['cash']})", CUR),
+    ("Cash at the end of 2028", f"={pf}!{at('cash', Y2)}", CUR),
+    ("Attendees served in 2028", f"={pf}!{at('conf', Y2)}", NUM),
+    ("Personal band customers at the end of 2028", f"={pf}!{at('pers_total', Y2)}", NUM),
 ]
-for k, (label, formula) in enumerate(LINKS):
+for k, (label, formula, fmt) in enumerate(LINKS):
     r = total_row + 1 + k
     uf.cell(r, 1, label).font = BLACK
     cell = uf.cell(r, 2, formula)
-    cell.number_format, cell.font = (CUR if "ash" in label or "Revenue" in label else NUM), GREEN
-uf.column_dimensions["A"].width = 44
+    cell.number_format, cell.font = fmt, GREEN
+uf.column_dimensions["A"].width = 52
 uf.column_dimensions["B"].width = 16
-uf.column_dimensions["C"].width = 10
-uf.column_dimensions["D"].width = 80
 
 # Market size
 ms = wb.create_sheet("TAM SAM SOM")
-ms["A1"] = "Market size for trO Events, priced at the event fee per attendee"
+ms["A1"] = "Market size for trO conference bands, priced at the fee per attendee"
 ms["A1"].font = Font(name=FONT, bold=True, size=13)
 for j, header in enumerate(["Market", "Who", "Participants a year", "Price", "Annual market", "Source"]):
     cell = ms.cell(3, 1 + j, header)
     cell.font, cell.fill = BOLD, HEAD
+EIC = "EIC and Oxford Economics, 2026 Global Economic Significance of Business Events"
 MARKET = [
-    ("TAM", "Every business-event participant worldwide, 2025", 1_645_000_000, "EIC and Oxford Economics, 2026 Global Economic Significance of Business Events"),
-    ("SAM", "Business-event participants in North America, 2025", 336_000_000, "EIC and Oxford Economics, 2026 Global Economic Significance of Business Events"),
-    ("SOM", "Attendee-events in our 2029 plan, plus exhibitor lead capture", None, "Our pro forma sales plan (team estimate)"),
+    ("TAM", "Every business-event participant worldwide, 2025", 1_645_000_000, EIC),
+    ("SAM", "Business-event participants in North America, 2025", 336_000_000, EIC),
+    ("SOM", "Attendees served in our 2029 plan", None, "Our pro forma (team estimate)"),
 ]
 for k, (name, who, participants, source) in enumerate(MARKET):
     r = 4 + k
     ms.cell(r, 1, name).font = BOLD
     ms.cell(r, 2, who).font = BLACK
-    year3 = col_letter(YEAR_COL[2])
-    cell = ms.cell(r, 3, participants if participants else f"={pf}!{year3}{R['ae']}")
+    cell = ms.cell(r, 3, participants if participants else f"={pf}!{at('conf', Y3)}")
     cell.number_format, cell.font = NUM, (BLUE if participants else GREEN)
-    cell = ms.cell(r, 4, f"={pf}!{ref['event_price']}")
+    cell = ms.cell(r, 4, f"={pf}!{ref['event_price'][2]}")
     cell.number_format, cell.font = CUR2, GREEN
-    market_value = f"=C{r}*D{r}" if participants else f"={pf}!{year3}{R['rev_events']}+{pf}!{year3}{R['rev_booths']}"
-    ms.cell(r, 5, market_value).number_format = CUR
+    ms.cell(r, 5, f"=C{r}*D{r}").number_format = CUR
     ms.cell(r, 6, source).font = BLACK
 ms.cell(8, 1, "SOM as a share of SAM").font = BLACK
 ms.cell(8, 5, "=E6/E5").number_format = "0.00%"
-for column, width in zip("ABCDEF", (8, 60, 20, 10, 18, 72)):
-    ms.column_dimensions[column].width = width
+for c, width in zip("ABCDEF", (8, 50, 20, 10, 18, 72)):
+    ms.column_dimensions[c].width = width
 
 wb.save(os.path.join(ROOT, "trO-pro-forma.xlsx"))
 print("saved")
