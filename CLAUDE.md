@@ -24,7 +24,7 @@ Keep the slides clean: no progress bar, dots or slide numbers. Each slide's foot
 - `/presenter` (or the S key) is the presenter view: large notes, the current slide, the next step and a timer. It stays in sync with every open deck tab in the same browser.
 - `npm run check` runs the type checker, the linter with its complexity limit, and the em dash scan. Run it before saying a task is done.
 - Work on a branch and open a pull request. Never push straight to `main`.
-- `scripts/pro-forma/model.py` holds every pro forma input. After changing one, run `python3 scripts/pro-forma/model.py` (writes `src/content/proFormaData.json`, which the slides read through `src/content/proForma.ts`) and `python3 scripts/pro-forma/build_xlsx.py` (rebuilds `trO-pro-forma.xlsx`), and commit all three in the same pull request.
+- The pro forma lives in the team's Google Sheet ("trO Guerilla Financial Pro Forma"). `scripts/pro-forma/model.py` mirrors its inputs and checks the sheet's totals. When the sheet changes, update the inputs and totals in `model.py`, run `python3 scripts/pro-forma/model.py` (writes `src/content/proFormaData.json`, which the slides read through `src/content/proForma.ts`) and `python3 scripts/pro-forma/build_xlsx.py` (rebuilds `trO-pro-forma.xlsx`), and commit all three in the same pull request.
 
 ## General
 

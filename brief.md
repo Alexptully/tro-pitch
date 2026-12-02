@@ -34,7 +34,7 @@ trO started as a working prototype our team built in 2026. It is a wristband for
 
 Business model (team decision for this pitch, built to be profitable as a company):
 
-- trO Events: organizers pay $9 per attendee, per event. The band replaces the printed badge and the door scan, and it comes back at the exit to be cleaned, charged and reused. Exhibitors can add lead capture for $295 a booth.
+- trO Events: organizers pay $9 per attendee, per event. The band replaces the printed badge and the door scan, and it comes back at the exit to be cleaned, charged and reused. Exhibitors can add lead capture for their booth (not priced in the pro forma).
 - trO Personal: a $99 band people buy and keep. It is thinner and lower-profile than the event band, with no logo and a single small light, so it passes as everyday jewelry. It is their ticket at any trO event and an everyday contact and notes band. trO Pro adds unlimited AI notes for $8 a month.
 
 ## Slide plan and rubric map
@@ -71,18 +71,18 @@ Every number on a slide has an entry in `src/content/sources.ts` and appears in 
 
 Team estimates, labeled as estimates wherever they appear:
 
-All of these live in `scripts/pro-forma/model.py`, the one source for the spreadsheet and the slides.
+The pro forma is the team's Google Sheet, "trO Guerilla Financial Pro Forma" (https://docs.google.com/spreadsheets/d/1UTVsGuQS7-1fd4SCXA2jU1t3ls3OuVafycfrTh_cX2g/edit?usp=sharing). `scripts/pro-forma/model.py` copies its inputs, recomputes it and checks its totals, and the slides and `trO-pro-forma.xlsx` are generated from that. The sheet has 2027 by month and 2028 and 2029 by year.
 
-- $9 per attendee, per event; $5 to $7 landed cost per event band at 10,000 units (the model uses $6), reused for 40 events; $2.50 cost per attendee-event (72% gross margin).
-- $295 per exhibitor booth; 6 booths per 1,000 attendees.
-- trO Personal at $99 with a $22 cost (band, packaging, shipping, payment fees and returns); trO Pro at $8 a month, 45% attach, 3% monthly churn.
-- Sales plan: about 58,000 attendee-events in 2027, 166,000 in 2028 and 478,000 in 2029; Personal launches September 2027 and sells about 55,000 bands in 2029.
-- No salaries: the five founders work for equity. Hardware and firmware contractors sit in the R&D budget, and onsite event techs sit in COGS.
-- $750K seed in January 2027. Revenue is $1.0M, $4.2M and $12.2M; gross margin is about 77%; EBITDA is about ($0.2M) in 2027, $1.6M in 2028 and $6.1M in 2029; cash never drops below about $346K.
+- Conference attendees served: 58,000 in 2027, 146,000 in 2028 and 458,000 in 2029, at $9 each.
+- New trO Personal customers: 3,800, 9,500 and 30,000 at $99; Personal launches in September 2027. Making a band costs $21, $18 and $17.
+- trO Pro at $8 a month, with 30% of Personal customers subscribing in 2027 and 45% after; serving a subscriber costs $1.50 a month.
+- Shipping and setting up a conference band costs $2.50, $2.40 and $2.30 per event. The conference fleet is bought each year (5,374, 10,040 and 36,272 bands at $6, $5.50 and $5), used about twice a month.
+- Operating costs: $85K a month in 2027, $125K in 2028 and $250K in 2029.
+- $750K seed in January 2027. Revenue is $920K, $2.61M and $8.25M; gross margin is 72%, 75% and 76%; EBITDA is ($361K), $467K and $3.29M; cash bottoms out at $268K in August 2027 and ends 2029 at $4.14M.
 
 Our earlier deck's "60 to 75% of people got their job through their network" and "50%+ of professionals don't follow up after events" had no sources, so the deck uses the LinkedIn figures instead.
 
 ## Placeholders the team fills in (`src/content/config.ts`)
 
 - Who presents which slides (current split: Alex 1 to 2, Cara 3 to 4, Grace 5 to 7, Alana 8 to 11, Shin 12 to 14)
-- The link to the Google Sheet copy of the pro forma
+- The pro forma link (now set to the team's Google Sheet; it opens from the pro forma slide)

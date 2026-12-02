@@ -1,4 +1,4 @@
-import { assumptions, eventCostPerAttendee, eventMargin, personalMargin, proMargin, totalSpendOverRunway, useOfFunds, years, type Year } from "./proForma";
+import { assumptions, eventCostPerAttendee, eventMargin, firstProfitableMonth, personalMargin, proMargin, totalSpendOverRunway, useOfFunds, years, type Year } from "./proForma";
 import { count, dollars, dollarsShort, percent } from "@/lib/format";
 import type { SourceId } from "./sources";
 
@@ -6,8 +6,9 @@ const eventPrice = dollars(assumptions.eventPrice);
 const personalPrice = dollars(assumptions.personalPrice);
 const proPrice = dollars(assumptions.proPrice);
 const [y2027, y2028, y2029] = years;
-/** Team estimate for one event band at 10,000 units. The model uses the midpoint. */
-const bandCostRange = "$5 to $7";
+/** Team estimate for one event band, falling with volume (pro forma, 2027 to 2029). */
+const bandCostRange = `${dollars(assumptions.eventBandCostLast)} to ${dollars(assumptions.eventBandCostFirst)}`;
+const signed = (value: number) => (value < 0 ? `(${dollarsShort(-value)})` : dollarsShort(value));
 
 /** Rounds a count for speech and slides: 166,300 reads as "166,000". */
 const roughly = (value: number) => count(Math.round(value / 1000) * 1000);
@@ -138,7 +139,7 @@ export const solution = {
         summary: "Handed out at the door and returned at the exit",
         price: eventPrice,
         payer: "per attendee, paid by the organizer",
-        points: ["Works as the ticket and the badge", "Exhibitors add lead capture for their booth", "Cleaned, charged and reused for about 40 events"],
+        points: ["Works as the ticket and the badge", "Exhibitors add lead capture for their booth", "Cleaned, charged and reused about twice a month"],
       },
       {
         id: "personal",
@@ -158,7 +159,7 @@ export const solution = {
       { id: "mic", name: "Mic and button", detail: "Press to talk" },
     ],
     cost: bandCostRange,
-    costCaption: "landed cost per event band at 10,000 units (team estimate)",
+    costCaption: "per event band, falling as volume grows (team estimate)",
   },
   notes: [
     "Here's how it works. Your band is your ticket, so you tap the gate and walk straight in.",
@@ -167,7 +168,7 @@ export const solution = {
     "If something comes to mind later, press the button and say it out loud. trO files that note under the right person.",
     "After the event, you get one email with everyone you met, their contact info and your notes.",
     `trO comes in two versions. The event band is handed out at the door and returned at the exit, and the organizer pays ${eventPrice} per attendee. trO Personal is a slimmer ${personalPrice} band with no logo that you keep and wear every day, and trO Pro adds unlimited notes for ${proPrice} a month.`,
-    `We already have a working prototype built on an ESP32 with NFC, LEDs and a microphone. At ten thousand units, we expect each event band to cost ${bandCostRange}.`,
+    `We already have a working prototype built on an ESP32 with NFC, LEDs and a microphone. We expect each event band to cost ${dollars(assumptions.eventBandCostFirst)} at first and ${dollars(assumptions.eventBandCostLast)} as volume grows.`,
   ],
 };
 
@@ -284,7 +285,7 @@ export const market = {
       id: "som",
       label: "SOM",
       value: som,
-      line: `${roughly(y2029.attendeeEvents)} attendee-events and their exhibitors in our 2029 plan, ${(som / sam * 100).toFixed(2)}% of SAM`,
+      line: `${roughly(y2029.attendeeEvents)} attendees served in our 2029 plan, ${(som / sam * 100).toFixed(2)}% of SAM`,
       source: "proForma" as SourceId,
     },
   ],
@@ -292,7 +293,7 @@ export const market = {
   notes: [
     `At ${eventPrice} per attendee, our total market is every business event in the world: 1.65 billion participants in 2025, or about ${dollarsShort(tam)} a year.`,
     `We'll start in North America, where we can ship and support the band fleet. That's 336 million participants, about ${dollarsShort(sam)} a year.`,
-    `By 2029, our plan reaches about ${roughly(y2029.attendeeEvents)} attendee-events plus exhibitor lead capture, or ${dollarsShort(som)}. That's under a fifth of one percent of North America.`,
+    `By 2029, our plan serves about ${roughly(y2029.attendeeEvents)} attendees, or ${dollarsShort(som)}. That's under a fifth of one percent of North America.`,
   ],
 };
 
@@ -303,18 +304,17 @@ export const businessModel = {
     price: eventPrice,
     priceCaption: "per attendee, per event, paid by the organizer",
     cost: dollars(eventCostPerAttendee, 2),
-    costCaption: "our cost: band wear, shipping and cleaning, AI notes and an onsite tech",
+    costCaption: "our 2027 cost per attendee: shipping and setup, plus that year's band fleet",
     margin: percent(eventMargin),
     marginCaption: "gross margin",
     costShare: eventCostPerAttendee / assumptions.eventPrice,
-    booth: { value: dollars(assumptions.boothPrice), caption: "per exhibitor booth, per event, for lead capture" },
   },
   personal: {
     name: "trO Personal",
     items: [
       { value: personalPrice, caption: `per band, at ${percent(personalMargin)} gross margin` },
       { value: `${proPrice} a month`, caption: `for trO Pro, at ${percent(proMargin)} gross margin` },
-      { value: percent(assumptions.proAttach), caption: "of band buyers who subscribe (Plaud reports nearly 50%)" },
+      { value: percent(assumptions.proAttach), caption: `of band buyers who subscribe from 2028 (${percent(assumptions.proAttachFirstYear)} in 2027; Plaud reports nearly 50%)` },
     ],
     source: "plaudAttach" as SourceId,
   },
@@ -322,30 +322,30 @@ export const businessModel = {
     revenueLabel: "Revenue",
     expensesLabel: "Costs",
     profitableLabel: "Revenue covers every cost",
-    caption: "Monthly, 2027 to 2029. Conferences go quiet each July and January.",
+    caption: "2027 by month, the first year of the plan.",
+    launchLabel: "trO Personal launches",
     cashLine: (lowest: number) => `With the ${dollarsShort(assumptions.raise)} seed, cash never drops below ${dollarsShort(lowest)}.`,
   },
-  yearLabel: (year: Year) => `${dollarsShort(year.revenue)} revenue`,
   notes: [
-    `We make money in two ways. Organizers pay ${eventPrice} per attendee, which costs us about ${dollars(eventCostPerAttendee, 2)}, so we keep ${percent(eventMargin)}, and exhibitors can add lead capture for ${dollars(assumptions.boothPrice)} a booth. Professionals buy trO Personal for ${personalPrice}, and we expect about ${percent(assumptions.proAttach)} of them to add Pro, close to what Plaud reports for its recording pin.`,
-    `Revenue grows from about ${dollarsShort(y2027.revenue)} in 2027 to ${dollarsShort(y2028.revenue)} in 2028 and ${dollarsShort(y2029.revenue)} in 2029. The dips each July and January are when conferences go quiet. Once trO Personal launches in September 2027, revenue covers our costs every month.`,
+    `We make money in two ways. Organizers pay ${eventPrice} per attendee. In our first year that costs us about ${dollars(eventCostPerAttendee, 2)} for shipping, setup and the band fleet, so we keep ${percent(eventMargin)}. Professionals buy trO Personal for ${personalPrice}, and we expect ${percent(assumptions.proAttachFirstYear)} of them to add Pro in the first year and ${percent(assumptions.proAttach)} after that, close to what Plaud reports for its recording pin.`,
+    `Here's our first year month by month. Event revenue grows about 7% a month, and we lose money until trO Personal launches in September. From ${firstProfitableMonth?.label ?? "September"} on, revenue covers every cost.`,
   ],
 };
 
 export const funds = {
   headline: `We're raising a ${dollarsShort(useOfFunds.raise)} seed`,
-  askCaption: `The seed carries us until trO Personal launches in September 2027, and revenue covers the rest of the ${dollarsShort(totalSpendOverRunway)} we spend over 24 months. None of it goes to salaries.`,
+  askCaption: `The seed carries us until trO Personal launches in September 2027, and revenue covers the rest of the ${dollarsShort(totalSpendOverRunway)} we spend over 24 months.`,
   milestonesLabel: "In 2028",
   milestones: [
     { value: dollarsShort(y2028.revenue), caption: "revenue" },
-    { value: roughly(y2028.attendeeEvents), caption: "attendee-events" },
-    { value: count(Math.round((y2027.personalUnits + y2028.personalUnits) / 100) * 100), caption: "Personal bands sold to date" },
-    { value: count(Math.round(y2028.subscribersAtEnd / 100) * 100), caption: "trO Pro subscribers" },
+    { value: roughly(y2028.attendeeEvents), caption: "attendees served" },
+    { value: count(Math.round(y2028.personalTotal / 100) * 100), caption: "Personal bands sold to date" },
+    { value: signed(y2028.ebitda), caption: "EBITDA" },
   ],
   reserveLine: (cash: number) => `Cash never drops below ${dollarsShort(useOfFunds.lowestCash)}, and we reach December 2028 with ${dollarsShort(cash)} in the bank.`,
   notes: [
-    `We're raising ${dollarsShort(useOfFunds.raise)}. It carries us through our first year, paying for tooling, certification, the first band fleet and the trO Personal launch before revenue catches up. None of it goes to salaries, because all five of us are working for equity.`,
-    `By the end of 2028, we expect ${dollarsShort(y2028.revenue)} in revenue, about ${roughly(y2028.attendeeEvents)} attendee-events and ${count(Math.round(y2028.subscribersAtEnd / 100) * 100)} Pro subscribers, with about ${dollarsShort(useOfFunds.cashAtMilestone)} in the bank.`,
+    `We're raising ${dollarsShort(useOfFunds.raise)}. It covers our losses in the first eight months, while we run conferences and build the first band fleet, until trO Personal launches in September 2027. Cash never drops below ${dollarsShort(useOfFunds.lowestCash)}.`,
+    `In 2028 we expect ${dollarsShort(y2028.revenue)} in revenue from about ${roughly(y2028.attendeeEvents)} attendees and ${count(Math.round(y2028.personalTotal / 100) * 100)} Personal bands sold to date, with ${dollarsShort(y2028.ebitda)} in EBITDA and about ${dollarsShort(useOfFunds.cashAtMilestone)} in the bank.`,
   ],
 };
 
@@ -372,37 +372,36 @@ export const canvas = {
     costs: { title: "Cost structure", items: ["Band fleet and event operations", "Hardware and firmware contractors", "Cloud and AI notes", "Certification, privacy and legal"] },
     revenue: {
       title: "Revenue streams",
-      items: [`${eventPrice} per attendee, per event`, `${dollars(assumptions.boothPrice)} per booth for lead capture`, `${personalPrice} per Personal band`, `${proPrice} a month for trO Pro`],
+      items: [`${eventPrice} per attendee, per event`, `${personalPrice} per Personal band`, `${proPrice} a month for trO Pro`],
     },
   },
   notes: [
-    "Here's the whole business on one canvas. Organizers and exhibitors pay for events, and professionals buy Personal bands and Pro. Our biggest costs are the band fleet and event operations.",
+    "Here's the whole business on one canvas. Organizers pay for events, and professionals buy Personal bands and Pro. Our biggest costs are the band fleet and event operations.",
   ],
 };
 
 export const proFormaDetail = {
   headline: "Pro forma, by year",
   rows: [
-    { label: "Attendee-events", value: (year: Year) => count(year.attendeeEvents) },
+    { label: "Attendees served", value: (year: Year) => count(year.attendeeEvents) },
     { label: "Personal bands sold", value: (year: Year) => count(year.personalUnits) },
     { label: "Revenue", value: (year: Year) => dollarsShort(year.revenue), key: true },
     { label: "Gross margin", value: (year: Year) => percent(year.grossMargin) },
-    { label: "EBITDA", value: (year: Year) => (year.ebitda < 0 ? `(${dollarsShort(-year.ebitda)})` : dollarsShort(year.ebitda)) },
+    { label: "EBITDA", value: (year: Year) => signed(year.ebitda) },
     { label: "Cash at year end", value: (year: Year) => dollarsShort(year.cashAtEnd) },
   ],
   assumptions: [
-    `${eventPrice} per attendee, per event, at ${percent(eventMargin)} gross margin`,
-    `${dollars(assumptions.boothPrice)} per exhibitor booth for lead capture`,
-    `${bandCostRange} per event band (the model uses ${dollars(assumptions.eventBandCost)}), reused for ${assumptions.eventBandUses} events`,
-    "No salaries: the five founders work for equity",
-    `${personalPrice} Personal band, ${proPrice} a month Pro, ${percent(assumptions.proAttach)} attach`,
+    `${eventPrice} per attendee; ${dollars(assumptions.eventSetupCost, 2)} to ship and set up each band`,
+    `${bandCostRange} per event band, each used about ${assumptions.usesPerBandMonth} times a month`,
+    `${personalPrice} Personal band costing ${dollars(assumptions.personalCost)} to make in 2027`,
+    `${proPrice} a month Pro, ${percent(assumptions.proAttachFirstYear)} attach in 2027 and ${percent(assumptions.proAttach)} after`,
     `${dollarsShort(useOfFunds.raise)} seed raised in January 2027`,
   ],
   assumptionsLabel: "Key assumptions (team estimates)",
   linkLabel: "Open the full pro forma spreadsheet",
-  fileNote: "The full 36-month model, with every assumption and its source, is in trO-pro-forma.xlsx.",
+  fileNote: "The full model, with every assumption and its source, is in our Google Sheet and in trO-pro-forma.xlsx.",
   notes: [
-    `Here's the same plan by year. Gross margin stays around ${percent(y2029.grossMargin)}, and because the five of us aren't taking salaries, EBITDA turns positive in 2028 at ${dollarsShort(y2028.ebitda)} and reaches ${dollarsShort(y2029.ebitda)} in 2029.`,
+    `Here's the plan by year. Revenue grows from ${dollarsShort(y2027.revenue)} in 2027 to ${dollarsShort(y2028.revenue)} in 2028 and ${dollarsShort(y2029.revenue)} in 2029, with gross margin rising from ${percent(y2027.grossMargin)} to ${percent(y2029.grossMargin)}. We lose ${dollarsShort(-y2027.ebitda)} in the first year, then EBITDA turns positive at ${dollarsShort(y2028.ebitda)} in 2028 and reaches ${dollarsShort(y2029.ebitda)} in 2029.`,
   ],
 };
 

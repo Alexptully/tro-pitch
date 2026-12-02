@@ -4,7 +4,7 @@ export const team = {
   /** Shown on the title and closing slides, in this order. */
   members: ["Alex", "Cara", "Grace", "Alana", "Shin"],
   /** Opens from the pro forma slide. Paste the share link of our Google Sheets copy. */
-  proFormaLink: "[PRO FORMA SHEET LINK]",
+  proFormaLink: "https://docs.google.com/spreadsheets/d/1UTVsGuQS7-1fd4SCXA2jU1t3ls3OuVafycfrTh_cX2g/edit?usp=sharing",
 };
 
 /**
